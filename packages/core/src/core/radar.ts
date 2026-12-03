@@ -9,6 +9,8 @@ import type {
   RadarStats,
 } from './types';
 import { classifyRequest } from '../detectors/classify';
+import { isDuplicateRequest } from '../detectors/duplicate';
+import { aggregateEndpoints, calculateLatencyStats, type EndpointStats } from '../engine/analytics';
 import { isSlowRequest } from '../detectors/slow';
 import { RadarLifecycle } from '../engine/lifecycle';
 import { installRuntimeAdapters } from '../engine/adapters';
@@ -36,6 +38,7 @@ export interface Radar {
   getSlowRequests(): RadarRequest[];
   getErrors(): RadarRequest[];
   getStats(): RadarStats;
+  getEndpointStats(): EndpointStats[];
 
   on<K extends RadarEventName>(event: K, handler: RadarEventHandler<K>): () => void;
   off<K extends RadarEventName>(event: K, handler: RadarEventHandler<K>): void;
@@ -100,6 +103,9 @@ class RadarImpl implements Radar {
     }
 
     const request = this.normalize(input);
+    request.isDuplicate =
+      this.config.detection.duplicateRequests &&
+      isDuplicateRequest(request, this.storage.getAll(), this.config.detection.duplicateWindowMs);
     this.storage.add(request);
     this.emit(request);
     return request;
@@ -165,7 +171,12 @@ class RadarImpl implements Radar {
       slow,
       duplicates,
       averageDuration: requests.length === 0 ? 0 : durationTotal / requests.length,
+      ...calculateLatencyStats(requests),
     };
+  }
+
+  getEndpointStats(): EndpointStats[] {
+    return aggregateEndpoints(this.storage.getAll());
   }
 
   on<K extends RadarEventName>(event: K, handler: RadarEventHandler<K>): () => void {

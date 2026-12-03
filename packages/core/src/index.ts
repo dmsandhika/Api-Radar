@@ -8,6 +8,7 @@ export { createRadar } from './core/radar';
 export type { Radar } from './core/radar';
 
 export {
+  DEFAULT_DUPLICATE_WINDOW_MS,
   DEFAULT_MAX_REQUESTS,
   DEFAULT_REDACT_HEADERS,
   DEFAULT_SLOW_REQUEST_THRESHOLD,
@@ -25,3 +26,4 @@ export type {
 } from './core/types';
 
 export type { RadarStorage } from './storage/types';
+export type { EndpointStats } from './engine/analytics';

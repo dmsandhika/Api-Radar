@@ -62,4 +62,7 @@ export interface RadarStats {
   slow: number;
   duplicates: number;
   averageDuration: number;
+  p50: number;
+  p95: number;
+  p99: number;
 }

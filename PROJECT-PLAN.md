@@ -21,12 +21,12 @@
 | M1 — Core Engine               | ✅ Complete                                                  |
 | M2 — Browser Adapter           | 🟡 Manual smoke test passed; automated browser tests pending |
 | M3 — Node.js Adapters          | ✅ Complete                                                  |
-| M4 — Detection Engine          | ⏳ Next                                                      |
+| M4 — Detection Engine          | ✅ Complete                                                  |
 | M5 — Dashboard UI              | ⬜ Pending                                                   |
 | M6 — Documentation and Quality | ⬜ Pending                                                   |
 | M7 — Public Release            | ⬜ Pending                                                   |
 
-**Current state:** M1 Core engine and M3 Node Fetch/HTTP(S) adapters are implemented with Node integration tests. M2 browser Fetch/XHR interception passed the user-reported manual smoke test; automated real-browser tests (Playwright) remain pending. Node HTTP(S) is selected via the package's `node` conditional export (or explicit `/node` entrypoint).
+**Current state:** M1 Core, M3 Node Fetch/HTTP(S), and M4 detection/analytics are implemented with tests. M2 browser Fetch/XHR passed the user-reported manual smoke test; automated real-browser tests (Playwright) remain pending. Node HTTP(S) is selected via the package's `node` conditional export (or explicit `/node` entrypoint).
 
 ---
 
@@ -168,14 +168,14 @@ api-radar/
 - [x] Event emitter.
 - [x] Bounded in-memory storage.
 - [x] Privacy redaction (headers by default; query parameters configurable).
-- [x] Start, stop, clear, and destroy lifecycle (Core and browser adapters; Node teardown remains M3).
+- [x] Start, stop, clear, and destroy lifecycle (Core, browser, and Node adapters).
 
 ### P1 — Advanced Monitoring
 
-- [ ] Duplicate request detection.
-- [ ] Request grouping.
-- [ ] P50, P95, and P99 latency.
-- [ ] Endpoint aggregation.
+- [x] Duplicate request detection (method + redacted URL within configurable time window).
+- [x] Request grouping (method + URL pathname).
+- [x] P50, P95, and P99 latency (nearest-rank).
+- [x] Endpoint aggregation.
 - [ ] Request filtering.
 - [ ] JSON export.
 - [ ] Request correlation IDs.
@@ -437,15 +437,15 @@ API Radar SDK
 
 ### M4 — Detection Engine
 
-- [ ] Implement slow request detector.
-- [ ] Implement HTTP error detector.
-- [ ] Implement network error detector.
-- [ ] Implement duplicate request detector.
-- [ ] Implement latency statistics.
-- [ ] Implement endpoint aggregation.
-- [ ] Add detector tests.
+- [x] Implement slow request detector.
+- [x] Implement HTTP error detector.
+- [x] Implement network error detector.
+- [x] Implement duplicate request detector.
+- [x] Implement latency statistics.
+- [x] Implement endpoint aggregation.
+- [x] Add detector tests.
 
-**Deliverable:** Monitoring and detection features.
+**Deliverable:** ✅ Monitoring and detection features.
 
 ### M5 — Dashboard UI
 
@@ -601,11 +601,11 @@ A feature is complete only when:
 
 ### Detection
 
-- [ ] Implement slow request detector.
-- [ ] Implement HTTP error detector.
-- [ ] Implement network error detector.
-- [ ] Implement duplicate detector.
-- [ ] Implement statistics engine.
+- [x] Implement slow request detector.
+- [x] Implement HTTP error detector.
+- [x] Implement network error detector.
+- [x] Implement duplicate detector.
+- [x] Implement statistics engine.
 
 ### Release
 

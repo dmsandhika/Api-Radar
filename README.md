@@ -75,11 +75,14 @@ radar.record({
   endedAt: Date.now(),
 });
 
-console.log(radar.getStats());
+console.log(radar.getStats()); // Includes P50, P95, P99 latency.
+console.log(radar.getEndpointStats()); // Groups by method + pathname.
 radar.destroy();
 ```
 
 Sensitive headers are redacted before records are stored or emitted. Configure `privacy.redactQueryParams` to redact secrets in URLs. `record()` accepts only terminal requests; request and response bodies are not part of the current data model.
+
+Duplicate detection compares method and redacted full URL for requests starting within `detection.duplicateWindowMs` (default: 1000 ms). Disable it with `detection.duplicateRequests: false`. `getStats()` calculates P50/P95/P99 using nearest-rank percentiles from bounded history; `getEndpointStats()` groups by method and URL pathname, ignoring query parameters and origin.
 
 ## Repository structure
 

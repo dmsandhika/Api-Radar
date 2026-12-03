@@ -98,10 +98,10 @@ describe('createRadar', () => {
     const radar = createRadar({ detection: { slowRequestThreshold: 100 } });
     radar.start();
     expect(radar.getStats()).toMatchObject({ total: 0, averageDuration: 0 });
-    radar.record(input({ duration: 100 }));
-    radar.record(input({ status: 500, duration: 200 }));
-    radar.record(input({ status: null, duration: 300 }));
-    radar.record(input({ status: 0, aborted: true, duration: 400 }));
+    radar.record(input({ url: '/api/a', duration: 100 }));
+    radar.record(input({ url: '/api/b', status: 500, duration: 200 }));
+    radar.record(input({ url: '/api/c', status: null, duration: 300 }));
+    radar.record(input({ url: '/api/d', status: 0, aborted: true, duration: 400 }));
     expect(radar.getSlowRequests()).toHaveLength(3);
     expect(radar.getErrors()).toHaveLength(2);
     expect(radar.getStats()).toEqual({
@@ -113,6 +113,9 @@ describe('createRadar', () => {
       slow: 3,
       duplicates: 0,
       averageDuration: 250,
+      p50: 200,
+      p95: 400,
+      p99: 400,
     });
   });
 
@@ -157,9 +160,54 @@ describe('createRadar', () => {
     logged.mockRestore();
   });
 
+  it('detects repeated method and URL within the configured window', () => {
+    const radar = createRadar({ detection: { duplicateWindowMs: 500 } });
+    radar.start();
+    expect(radar.record(input({ startedAt: 1000 }))?.isDuplicate).toBe(false);
+    expect(radar.record(input({ startedAt: 1500 }))?.isDuplicate).toBe(true);
+    expect(radar.record(input({ startedAt: 1501, method: 'POST' }))?.isDuplicate).toBe(false);
+    expect(radar.record(input({ startedAt: 1501, url: '/other' }))?.isDuplicate).toBe(false);
+    expect(radar.getStats().duplicates).toBe(1);
+    radar.clear();
+    expect(radar.record(input({ startedAt: 1502 }))?.isDuplicate).toBe(false);
+  });
+
+  it('compares redacted URLs and honors disabled duplicate detection', () => {
+    const radar = createRadar({ privacy: { redactQueryParams: ['token'] } });
+    radar.start();
+    radar.record(input({ url: '/api?token=one' }));
+    expect(radar.record(input({ url: '/api?token=two' }))?.isDuplicate).toBe(true);
+    const disabled = createRadar({ detection: { duplicateRequests: false } });
+    disabled.start();
+    disabled.record(input());
+    expect(disabled.record(input())?.isDuplicate).toBe(false);
+    expect(disabled.getStats().duplicates).toBe(0);
+  });
+
+  it('aggregates endpoint stats from bounded history', () => {
+    const radar = createRadar({ storage: { maxRequests: 2 } });
+    radar.start();
+    radar.record(input({ url: '/old', duration: 50 }));
+    radar.record(input({ url: '/items?a=1', duration: 100 }));
+    radar.record(input({ url: '/items?a=2', status: 500, duration: 300 }));
+    expect(radar.getEndpointStats()).toEqual([
+      {
+        method: 'GET',
+        endpoint: '/items',
+        total: 2,
+        errors: 1,
+        averageDuration: 200,
+        p50: 100,
+        p95: 300,
+        p99: 300,
+      },
+    ]);
+  });
+
   it('validates storage capacity and slow threshold', () => {
     expect(() => createRadar({ storage: { maxRequests: 0 } })).toThrow(RangeError);
     expect(() => createRadar({ storage: { maxRequests: 1.5 } })).toThrow(RangeError);
     expect(() => createRadar({ detection: { slowRequestThreshold: -1 } })).toThrow(RangeError);
+    expect(() => createRadar({ detection: { duplicateWindowMs: -1 } })).toThrow(RangeError);
   });
 });

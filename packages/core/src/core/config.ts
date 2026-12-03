@@ -13,6 +13,7 @@ export interface RadarOptions {
   detection?: {
     slowRequestThreshold?: number;
     duplicateRequests?: boolean;
+    duplicateWindowMs?: number;
     errors?: boolean;
   };
 
@@ -42,6 +43,7 @@ export interface RadarConfig {
   readonly detection: {
     readonly slowRequestThreshold: number;
     readonly duplicateRequests: boolean;
+    readonly duplicateWindowMs: number;
     readonly errors: boolean;
   };
 
@@ -62,6 +64,7 @@ export const DEFAULT_REDACT_HEADERS = ['authorization', 'cookie', 'set-cookie'] 
 
 export const DEFAULT_MAX_REQUESTS = 500;
 export const DEFAULT_SLOW_REQUEST_THRESHOLD = 1000;
+export const DEFAULT_DUPLICATE_WINDOW_MS = 1000;
 
 export function resolveConfig(options: RadarOptions = {}): RadarConfig {
   const maxRequests = options.storage?.maxRequests ?? DEFAULT_MAX_REQUESTS;
@@ -75,6 +78,11 @@ export function resolveConfig(options: RadarOptions = {}): RadarConfig {
     throw new RangeError('detection.slowRequestThreshold must be a non-negative number.');
   }
 
+  const duplicateWindowMs = options.detection?.duplicateWindowMs ?? DEFAULT_DUPLICATE_WINDOW_MS;
+  if (!Number.isFinite(duplicateWindowMs) || duplicateWindowMs < 0) {
+    throw new RangeError('detection.duplicateWindowMs must be a non-negative number.');
+  }
+
   return {
     enabled: options.enabled ?? true,
     adapter: options.adapter ?? 'auto',
@@ -86,6 +94,7 @@ export function resolveConfig(options: RadarOptions = {}): RadarConfig {
     detection: {
       slowRequestThreshold,
       duplicateRequests: options.detection?.duplicateRequests ?? true,
+      duplicateWindowMs,
       errors: options.detection?.errors ?? true,
     },
     storage: {

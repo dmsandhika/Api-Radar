@@ -1,10 +1,10 @@
 # Examples
 
-Planned examples:
+Examples:
 
-- `vanilla/` — browser usage without a framework.
+- [`vanilla/`](vanilla/README.md) — browser smoke test without a framework.
 - `react/` — React integration.
 - `vue/` — Vue integration.
 - `node/` — Node.js instrumentation.
 
-Examples will be added as the corresponding runtime adapters become available.
+Additional examples will be added as the corresponding runtime adapters become available.

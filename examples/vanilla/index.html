@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Radar — browser smoke test</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      button {
+        margin: 4px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      pre {
+        padding: 16px;
+        background: #101820;
+        color: #c8f7dc;
+        overflow: auto;
+        min-height: 240px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>API Radar browser smoke test</h1>
+    <p>Radar starts automatically. Click requests, then check the captured records below.</p>
+    <div>
+      <button id="fetch-ok">Fetch 200</button>
+      <button id="fetch-error">Fetch 500</button>
+      <button id="fetch-slow">Fetch slow</button>
+      <button id="fetch-network">Fetch network error</button>
+      <button id="fetch-abort">Fetch abort</button>
+      <button id="xhr-ok">XHR 200</button>
+      <button id="xhr-error">XHR 500</button>
+      <button id="xhr-abort">XHR abort</button>
+    </div>
+    <div>
+      <button id="stop">Stop (verify restore)</button>
+      <button id="start">Start again</button>
+      <button id="clear">Clear history</button>
+    </div>
+    <p id="state"></p>
+    <pre id="output"></pre>
+    <script type="module">
+      import { createRadar } from '/sdk.js';
+
+      const output = document.getElementById('output');
+      const state = document.getElementById('state');
+      const originalFetch = globalThis.fetch;
+      const originalOpen = XMLHttpRequest.prototype.open;
+      const originalSend = XMLHttpRequest.prototype.send;
+      const radar = createRadar({
+        detection: { slowRequestThreshold: 1000 },
+        privacy: { redactQueryParams: ['token'] },
+      });
+      window.radar = radar; // Inspect in DevTools console.
+      radar.on('request', render);
+      radar.start();
+      render();
+
+      function render() {
+        state.textContent = `Running: ${radar.running} | Fetch patched: ${globalThis.fetch !== originalFetch} | XHR patched: ${XMLHttpRequest.prototype.open !== originalOpen && XMLHttpRequest.prototype.send !== originalSend}`;
+        output.textContent = JSON.stringify(
+          { stats: radar.getStats(), requests: radar.getRequests() },
+          null,
+          2,
+        );
+      }
+
+      function sendXhr(path, abort = false) {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', path);
+        xhr.send();
+        if (abort) xhr.abort();
+      }
+
+      document.getElementById('fetch-ok').onclick = () => fetch('/api/ok?token=secret');
+      document.getElementById('fetch-error').onclick = () => fetch('/api/error');
+      document.getElementById('fetch-slow').onclick = () => fetch('/api/slow');
+      document.getElementById('fetch-network').onclick = () =>
+        fetch('/api/network-error').catch(() => {});
+      document.getElementById('fetch-abort').onclick = () => {
+        const controller = new AbortController();
+        fetch('/api/slow', { signal: controller.signal }).catch(() => {});
+        controller.abort();
+      };
+      document.getElementById('xhr-ok').onclick = () => sendXhr('/api/ok');
+      document.getElementById('xhr-error').onclick = () => sendXhr('/api/error');
+      document.getElementById('xhr-abort').onclick = () => sendXhr('/api/slow', true);
+      document.getElementById('stop').onclick = () => {
+        radar.stop();
+        render();
+      };
+      document.getElementById('start').onclick = () => {
+        radar.start();
+        render();
+      };
+      document.getElementById('clear').onclick = () => {
+        radar.clear();
+        render();
+      };
+    </script>
+  </body>
+</html>

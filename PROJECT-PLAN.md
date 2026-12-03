@@ -18,15 +18,15 @@
 | Milestone                      | Status      |
 | ------------------------------ | ----------- |
 | M0 — Project Foundation        | ✅ Complete |
-| M1 — Core Engine               | ⏳ Next     |
-| M2 — Browser Adapter           | ⬜ Pending  |
+| M1 — Core Engine               | ✅ Complete |
+| M2 — Browser Adapter           | ⏳ Next     |
 | M3 — Node.js Adapters          | ⬜ Pending  |
 | M4 — Detection Engine          | ⬜ Pending  |
 | M5 — Dashboard UI              | ⬜ Pending  |
 | M6 — Documentation and Quality | ⬜ Pending  |
 | M7 — Public Release            | ⬜ Pending  |
 
-**Current state:** monorepo foundation is ready — `build`, `test`, `typecheck`, `lint`, and `format:check` all pass. No monitoring behavior has been implemented yet.
+**Current state:** M1 Core engine is ready — lifecycle, normalized request records, privacy redaction, event emitter, bounded memory storage, and query API are implemented and tested. HTTP interception is not yet implemented; browser Fetch/XHR and Node adapters remain in M2–M3.
 
 ---
 
@@ -160,15 +160,15 @@ api-radar/
 - [ ] XMLHttpRequest interceptor.
 - [ ] Node global Fetch adapter.
 - [ ] Node HTTP/HTTPS adapter.
-- [ ] Normalized request history.
-- [ ] Duration tracking.
-- [ ] HTTP error detection.
-- [ ] Network error detection.
-- [ ] Slow request detection.
-- [ ] Event emitter.
-- [ ] Bounded in-memory storage.
-- [ ] Privacy redaction.
-- [ ] Start, stop, clear, and destroy lifecycle.
+- [x] Normalized request history.
+- [ ] Duration tracking (automatic measurement in runtime adapters; Core can calculate from provided timestamps).
+- [x] HTTP error detection (classification of records provided by adapters).
+- [x] Network error detection (classification of records provided by adapters).
+- [x] Slow request detection (based on normalized duration).
+- [x] Event emitter.
+- [x] Bounded in-memory storage.
+- [x] Privacy redaction (headers by default; query parameters configurable).
+- [x] Start, stop, clear, and destroy lifecycle (Core only; adapter teardown remains M2–M3).
 
 ### P1 — Advanced Monitoring
 
@@ -399,16 +399,16 @@ API Radar SDK
 
 ### M1 — Core Engine
 
-- [ ] Implement `createRadar()`.
-- [ ] Implement lifecycle manager.
-- [ ] Implement event emitter.
-- [ ] Define request and event types.
-- [ ] Implement memory storage.
-- [ ] Implement bounded history.
-- [ ] Implement public query API.
-- [ ] Add core unit tests.
+- [x] Implement `createRadar()`.
+- [x] Implement lifecycle manager.
+- [x] Implement event emitter.
+- [x] Define request and event types.
+- [x] Implement memory storage.
+- [x] Implement bounded history.
+- [x] Implement public query API.
+- [x] Add core unit tests.
 
-**Deliverable:** Runtime-independent Core engine.
+**Deliverable:** ✅ Runtime-independent Core engine (manual `record()` hook; adapters remain in M2–M3).
 
 ### M2 — Browser Adapter
 
@@ -584,12 +584,12 @@ A feature is complete only when:
 
 ### Core Engine
 
-- [ ] Implement `createRadar()`.
-- [ ] Implement lifecycle manager.
-- [ ] Implement event emitter.
-- [ ] Define `RadarRequest` interface.
-- [ ] Implement memory storage.
-- [ ] Implement public API.
+- [x] Implement `createRadar()`.
+- [x] Implement lifecycle manager.
+- [x] Implement event emitter.
+- [x] Define `RadarRequest` interface.
+- [x] Implement memory storage.
+- [x] Implement public API.
 
 ### Browser Monitoring
 

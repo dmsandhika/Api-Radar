@@ -7,11 +7,11 @@ A lightweight, privacy-first HTTP observability toolkit for JavaScript applicati
 ## Packages
 
 - `@dmsandhika/api-radar` — framework-agnostic monitoring core.
-- `@dmsandhika/api-radar-ui` — optional dashboard (planned).
+- `@dmsandhika/api-radar-ui` — optional Lit dashboard.
 
 ## Status
 
-🚧 Early development. Browser Fetch/XHR and Node Fetch/HTTP(S) interception are available; automated real-browser integration tests remain pending. APIs are not stable and this package is not published yet.
+🚧 Early development. Browser Fetch/XHR, Node Fetch/HTTP(S), and the optional dashboard are implemented; automated real-browser integration tests remain pending. APIs are not stable and these packages are not published yet.
 
 In browsers, `start()` captures Fetch and XHR automatically. In Node.js, the package's conditional export selects the Node entrypoint for Fetch and HTTP(S) capture; `/node` is also available explicitly. `record()` remains available for manual integration.
 
@@ -41,6 +41,21 @@ radar.start(); // Patches browser Fetch and XMLHttpRequest.
 // Your existing fetch() and XMLHttpRequest calls are captured automatically.
 radar.stop(); // Restores the originals when no other Radar instance uses them.
 ```
+
+## Optional dashboard
+
+```ts
+import { createRadar } from '@dmsandhika/api-radar';
+import '@dmsandhika/api-radar-ui';
+
+const radar = createRadar();
+(document.querySelector('radar-dashboard') as HTMLElement & { radar: typeof radar }).radar = radar;
+radar.start();
+```
+
+Add `<radar-dashboard></radar-dashboard>` to the page. The UI reads the public Core API only, and never patches HTTP requests itself. It displays overview stats, a live request table, latency percentiles, endpoint aggregation, filters, headers, and optional body previews. Bodies are absent by default; `record()` can supply them only when `privacy.captureRequestBody` / `privacy.captureResponseBody` are enabled. Runtime interceptors do **not** read request or response bodies.
+
+Try the [browser dashboard example](examples/vanilla/README.md).
 
 ## Node.js monitoring
 

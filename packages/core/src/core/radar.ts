@@ -211,6 +211,12 @@ class RadarImpl implements Radar {
       ...(input.responseSize === undefined ? {} : { responseSize: input.responseSize }),
       ...(requestHeaders === undefined ? {} : { requestHeaders }),
       ...(responseHeaders === undefined ? {} : { responseHeaders }),
+      ...(this.config.privacy.captureRequestBody && input.requestBody !== undefined
+        ? { requestBody: input.requestBody }
+        : {}),
+      ...(this.config.privacy.captureResponseBody && input.responseBody !== undefined
+        ? { responseBody: input.responseBody }
+        : {}),
     };
   }
 

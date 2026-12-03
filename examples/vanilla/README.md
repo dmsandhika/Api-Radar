@@ -1,6 +1,16 @@
-# Vanilla browser example
+# Vanilla browser examples
 
-A manual smoke test for browser Fetch and XHR interception.
+Manual smoke tests for browser Fetch/XHR interception and the optional Lit dashboard.
+
+## Dashboard
+
+```bash
+node examples/vanilla/vite-dashboard.mjs
+```
+
+Open http://127.0.0.1:4174/dashboard.html. Use the demo buttons to generate requests, then inspect the overview cards, live stream, request details, latency, filters, and themes. Vite serves source files locally; this is a development example, not a production build.
+
+## Interceptor-only smoke test
 
 ## Run
 

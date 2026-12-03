@@ -19,6 +19,8 @@ export interface RadarRequest {
   isDuplicate: boolean;
   requestHeaders?: Record<string, string>;
   responseHeaders?: Record<string, string>;
+  requestBody?: string;
+  responseBody?: string;
 }
 
 /**
@@ -39,6 +41,8 @@ export interface RadarRequestInput {
   aborted?: boolean;
   requestHeaders?: Record<string, string>;
   responseHeaders?: Record<string, string>;
+  requestBody?: string;
+  responseBody?: string;
 }
 
 export type RadarEventMap = {

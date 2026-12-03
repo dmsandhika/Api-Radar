@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Radar — Dashboard</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #070b14;
+      }
+      .demo-toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 10px 24px;
+        color: #b7c7e4;
+        background: #0b1323;
+        border-bottom: 1px solid #223252;
+      }
+      .demo-toolbar button {
+        background: #1a2b45;
+        color: #e7eefc;
+        border: 1px solid #344966;
+        border-radius: 8px;
+        padding: 7px 10px;
+        cursor: pointer;
+      }
+      .demo-toolbar button:hover {
+        background: #263d60;
+      }
+      .demo-toolbar small {
+        color: #8ea1c2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-toolbar">
+      <strong>Demo traffic</strong>
+      <button id="ok">Fetch 200</button>
+      <button id="error">Fetch 500</button>
+      <button id="slow">Slow request</button>
+      <button id="network">Network error</button>
+      <button id="xhr">XHR 200</button>
+      <small>Requests are captured by Core. Dashboard reads only the public Core API.</small>
+    </div>
+    <radar-dashboard></radar-dashboard>
+    <script type="module">
+      import { createRadar } from '@dmsandhika/api-radar';
+      import '@dmsandhika/api-radar-ui';
+
+      const radar = createRadar({
+        detection: { slowRequestThreshold: 1000 },
+        privacy: { redactQueryParams: ['token'] },
+      });
+      const dashboard = document.querySelector('radar-dashboard');
+      dashboard.radar = radar;
+      radar.start();
+      window.radar = radar;
+
+      document.querySelector('#ok').onclick = () => fetch('/api/ok?token=secret');
+      document.querySelector('#error').onclick = () => fetch('/api/error');
+      document.querySelector('#slow').onclick = () => fetch('/api/slow');
+      document.querySelector('#network').onclick = () =>
+        fetch('/api/network-error').catch(() => {});
+      document.querySelector('#xhr').onclick = () => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/ok');
+        xhr.send();
+      };
+    </script>
+  </body>
+</html>

@@ -204,6 +204,22 @@ describe('createRadar', () => {
     ]);
   });
 
+  it('drops bodies by default and only retains them when explicitly enabled', () => {
+    const standard = createRadar();
+    standard.start();
+    const dropped = standard.record(input({ requestBody: 'secret', responseBody: 'secret' }));
+    expect(dropped?.requestBody).toBeUndefined();
+    expect(dropped?.responseBody).toBeUndefined();
+
+    const optedIn = createRadar({
+      privacy: { captureRequestBody: true, captureResponseBody: true },
+    });
+    optedIn.start();
+    const captured = optedIn.record(input({ requestBody: '{"a":1}', responseBody: '{"b":2}' }));
+    expect(captured?.requestBody).toBe('{"a":1}');
+    expect(captured?.responseBody).toBe('{"b":2}');
+  });
+
   it('validates storage capacity and slow threshold', () => {
     expect(() => createRadar({ storage: { maxRequests: 0 } })).toThrow(RangeError);
     expect(() => createRadar({ storage: { maxRequests: 1.5 } })).toThrow(RangeError);

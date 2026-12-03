@@ -5,8 +5,37 @@
   "license": "MIT",
   "private": true,
   "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": true,
   "scripts": {
-    "build": "echo 'UI package is planned; implementation has not started.'",
-    "test": "echo 'No UI tests yet.'"
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "peerDependencies": {
+    "@dmsandhika/api-radar": "0.1.0"
+  },
+  "devDependencies": {
+    "@dmsandhika/api-radar": "workspace:*",
+    "happy-dom": "^21.0.4"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

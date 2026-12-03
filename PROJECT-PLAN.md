@@ -22,11 +22,11 @@
 | M2 — Browser Adapter           | 🟡 Manual smoke test passed; automated browser tests pending |
 | M3 — Node.js Adapters          | ✅ Complete                                                  |
 | M4 — Detection Engine          | ✅ Complete                                                  |
-| M5 — Dashboard UI              | ⬜ Pending                                                   |
-| M6 — Documentation and Quality | ⬜ Pending                                                   |
+| M5 — Dashboard UI              | ✅ Complete                                                  |
+| M6 — Documentation and Quality | ⏳ Next                                                      |
 | M7 — Public Release            | ⬜ Pending                                                   |
 
-**Current state:** M1 Core, M3 Node Fetch/HTTP(S), and M4 detection/analytics are implemented with tests. M2 browser Fetch/XHR passed the user-reported manual smoke test; automated real-browser tests (Playwright) remain pending. Node HTTP(S) is selected via the package's `node` conditional export (or explicit `/node` entrypoint).
+**Current state:** M1 Core, M3 Node Fetch/HTTP(S), M4 detection/analytics, and M5 optional Lit dashboard are implemented with tests. M2 browser Fetch/XHR passed the user-reported manual smoke test; automated real-browser tests (Playwright) remain pending. Node HTTP(S) is selected via the package's `node` conditional export (or explicit `/node` entrypoint).
 
 ---
 
@@ -182,15 +182,15 @@ api-radar/
 
 ### P2 — Dashboard UI
 
-- [ ] Overview analytics.
-- [ ] Live request stream.
-- [ ] Request detail inspector.
-- [ ] Request and response headers.
-- [ ] Optional JSON body preview.
-- [ ] Performance charts.
-- [ ] Error explorer.
-- [ ] Search and filters.
-- [ ] Dark and light themes.
+- [x] Overview analytics.
+- [x] Live request stream.
+- [x] Request detail inspector.
+- [x] Request and response headers (when provided by Core).
+- [x] Optional JSON body preview (manual `record()` opt-in; interceptors do not read bodies).
+- [x] Performance charts (P50/P95/P99 latency bars).
+- [x] Error explorer (status filter and detailed inspector).
+- [x] Search and filters.
+- [x] Dark and light themes.
 
 ### P3 — Ecosystem
 
@@ -449,18 +449,18 @@ API Radar SDK
 
 ### M5 — Dashboard UI
 
-- [ ] Create dashboard shell.
-- [ ] Build overview cards.
-- [ ] Build live request table.
-- [ ] Build request detail inspector.
-- [ ] Add headers viewer.
-- [ ] Add optional body preview.
-- [ ] Add latency charts.
-- [ ] Add filters and search.
-- [ ] Add dark and light themes.
-- [ ] Test UI against the public Core API.
+- [x] Create dashboard shell.
+- [x] Build overview cards.
+- [x] Build live request table.
+- [x] Build request detail inspector.
+- [x] Add headers viewer.
+- [x] Add optional body preview (manually supplied data only; privacy opt-in).
+- [x] Add latency charts (P50/P95/P99 bars).
+- [x] Add filters and search.
+- [x] Add dark and light themes.
+- [x] Test UI against the public Core API (Vitest + happy-dom).
 
-**Deliverable:** Optional UI package.
+**Deliverable:** ✅ Optional UI package. Real-browser visual validation remains a separate M6 quality gate.
 
 ### M6 — Documentation and Quality
 

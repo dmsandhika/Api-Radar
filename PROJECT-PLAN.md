@@ -1,0 +1,626 @@
+# API Radar — Project Development Plan
+
+> **Tagline:** See what your API is really doing.  
+> **Description:** A lightweight HTTP observability toolkit for JavaScript applications.  
+> **Author:** Dimas Andhika  
+> **Repository:** `dmsandhika/api-radar`  
+> **NPM scope:** `@dmsandhika`  
+> **License:** MIT  
+> **Language:** TypeScript  
+> **Distribution:** GitHub + NPM
+
+---
+
+## 1. Product Vision
+
+API Radar is an open-source toolkit that monitors HTTP activity in JavaScript applications.
+
+It helps developers understand API behavior without requiring an external monitoring server, database, or hosted observability service.
+
+### Problems to solve
+
+- Identify slow API requests.
+- Detect repeated or duplicate requests.
+- Surface HTTP and network errors.
+- Summarize endpoint performance.
+- Reduce the need to manually inspect browser DevTools.
+
+### Product principles
+
+1. **Zero backend dependency** — monitoring runs in the application runtime.
+2. **Privacy first** — sensitive data is not captured by default.
+3. **Lightweight** — minimize runtime overhead.
+4. **Framework agnostic** — usable with Vanilla JS, React, Vue, and other frameworks.
+5. **Extensible** — adapters, detectors, storage, and UI remain modular.
+6. **Non-invasive** — monitoring must not change application request behavior.
+
+---
+
+## 2. Package Ecosystem
+
+The project uses a monorepo with independently publishable packages.
+
+| Package | Responsibility | Priority |
+|---|---|---|
+| `@dmsandhika/api-radar` | Core monitoring engine | MVP |
+| `@dmsandhika/api-radar-ui` | Optional visual dashboard | P2 |
+| `@dmsandhika/api-radar-react` | React integration | Future |
+| `@dmsandhika/api-radar-vue` | Vue integration | Future |
+| `@dmsandhika/api-radar-export` | HAR and advanced export | Future |
+
+Core must work independently. UI consumes the public Core API and must not implement its own HTTP instrumentation.
+
+---
+
+## 3. Runtime Strategy
+
+The long-term target is browser and Node.js support, implemented through separate runtime adapters.
+
+### Browser
+
+- Fetch API instrumentation.
+- XMLHttpRequest instrumentation.
+- Browser request lifecycle handling.
+
+### Node.js
+
+- Global Fetch instrumentation.
+- Node HTTP/HTTPS instrumentation.
+- Node request lifecycle handling.
+
+Do not assume browser Fetch and Node HTTP use the same interception mechanism. Keep adapters isolated behind shared interfaces.
+
+---
+
+## 4. Technology Stack
+
+| Area | Technology |
+|---|---|
+| Language | TypeScript |
+| Monorepo | pnpm workspaces |
+| Build | tsup |
+| Unit testing | Vitest |
+| Browser testing | Playwright |
+| Dashboard | Lit + CSS (planned) |
+| Documentation | Markdown initially; VitePress later |
+| Linting | ESLint |
+| Formatting | Prettier |
+| Versioning | Changesets |
+| CI | GitHub Actions |
+| Registry | NPM |
+
+---
+
+## 5. Repository Structure
+
+```text
+api-radar/
+├── packages/
+│   ├── core/
+│   │   ├── src/
+│   │   │   ├── core/
+│   │   │   ├── engine/
+│   │   │   ├── interceptors/
+│   │   │   │   ├── fetch/
+│   │   │   │   ├── xhr/
+│   │   │   │   └── node-http/
+│   │   │   ├── detectors/
+│   │   │   ├── events/
+│   │   │   ├── storage/
+│   │   │   ├── privacy/
+│   │   │   ├── adapters/
+│   │   │   └── index.ts
+│   │   └── tests/
+│   └── ui/
+│       ├── src/
+│       └── tests/
+├── examples/
+│   ├── vanilla/
+│   ├── react/
+│   ├── vue/
+│   └── node/
+├── docs/
+├── .github/workflows/
+├── package.json
+├── pnpm-workspace.yaml
+├── tsconfig.base.json
+├── vitest.config.ts
+├── README.md
+├── PROJECT-PLAN.md
+├── CONTRIBUTING.md
+└── LICENSE
+```
+
+---
+
+## 6. Feature Specification
+
+### P0 — MVP / Required Core Features
+
+- [ ] Fetch interceptor.
+- [ ] XMLHttpRequest interceptor.
+- [ ] Node global Fetch adapter.
+- [ ] Node HTTP/HTTPS adapter.
+- [ ] Normalized request history.
+- [ ] Duration tracking.
+- [ ] HTTP error detection.
+- [ ] Network error detection.
+- [ ] Slow request detection.
+- [ ] Event emitter.
+- [ ] Bounded in-memory storage.
+- [ ] Privacy redaction.
+- [ ] Start, stop, clear, and destroy lifecycle.
+
+### P1 — Advanced Monitoring
+
+- [ ] Duplicate request detection.
+- [ ] Request grouping.
+- [ ] P50, P95, and P99 latency.
+- [ ] Endpoint aggregation.
+- [ ] Request filtering.
+- [ ] JSON export.
+- [ ] Request correlation IDs.
+
+### P2 — Dashboard UI
+
+- [ ] Overview analytics.
+- [ ] Live request stream.
+- [ ] Request detail inspector.
+- [ ] Request and response headers.
+- [ ] Optional JSON body preview.
+- [ ] Performance charts.
+- [ ] Error explorer.
+- [ ] Search and filters.
+- [ ] Dark and light themes.
+
+### P3 — Ecosystem
+
+- [ ] React integration.
+- [ ] Vue integration.
+- [ ] HAR export.
+- [ ] Custom plugins.
+- [ ] Custom detectors.
+- [ ] Custom storage adapters.
+
+---
+
+## 7. Proposed Public API
+
+This is a proposed API contract. It must be validated and implemented; it is not a claim that the API already exists.
+
+```typescript
+import { createRadar } from '@dmsandhika/api-radar';
+
+const radar = createRadar({
+  enabled: true,
+  adapter: 'auto',
+
+  monitor: {
+    fetch: true,
+    xhr: true,
+  },
+
+  detection: {
+    slowRequestThreshold: 1000,
+    duplicateRequests: true,
+    errors: true,
+  },
+
+  storage: {
+    type: 'memory',
+    maxRequests: 500,
+  },
+
+  privacy: {
+    captureRequestBody: false,
+    captureResponseBody: false,
+    redactHeaders: [
+      'authorization',
+      'cookie',
+      'set-cookie',
+    ],
+  },
+});
+
+radar.start();
+
+radar.on('request', (request) => {
+  console.log(request);
+});
+
+radar.on('slow-request', (request) => {
+  console.warn('Slow request:', request.url);
+});
+
+console.log(radar.getStats());
+```
+
+### Proposed methods
+
+- `start()`
+- `stop()`
+- `clear()`
+- `destroy()`
+- `getRequests()`
+- `getStats()`
+- `getSlowRequests()`
+- `getErrors()`
+- `on(event, handler)`
+- `off(event, handler)`
+
+### Event semantics
+
+- `request`: a request reached a terminal state.
+- `slow-request`: a request exceeded the configured threshold.
+- `http-error`: an HTTP error response was received.
+- `network-error`: no usable HTTP response was received due to a transport failure.
+- `aborted`: the request was aborted.
+
+HTTP 500 is an HTTP error, not a network error. Aborted requests must not be mislabeled as generic network failures.
+
+---
+
+## 8. Request Data Model
+
+```typescript
+export interface RadarRequest {
+  id: string;
+  method: string;
+  url: string;
+  status: number | null;
+  duration: number;
+  startedAt: number;
+  endedAt: number | null;
+  requestSize?: number;
+  responseSize?: number;
+  type: 'success' | 'http-error' | 'network-error' | 'aborted';
+  isSlow: boolean;
+  isDuplicate: boolean;
+  requestHeaders?: Record<string, string>;
+  responseHeaders?: Record<string, string>;
+}
+```
+
+Additional fields such as initiator, correlation ID, and endpoint grouping may be introduced after the MVP. Sensitive values must be redacted before storage and event emission.
+
+---
+
+## 9. Architecture
+
+```text
+Application
+  |
+  v
+API Radar SDK
+  |
+  +--> Browser Fetch Adapter
+  +--> Browser XHR Adapter
+  +--> Node Fetch Adapter
+  +--> Node HTTP/HTTPS Adapter
+          |
+          v
+     Request Normalizer
+          |
+          v
+     Processing Engine
+          |
+          +--> Privacy Redactor
+          +--> Slow Detector
+          +--> Error Detector
+          +--> Duplicate Detector
+          +--> Statistics Analyzer
+          |
+          v
+     Storage Interface
+          |
+          +--> Memory Store
+          +--> Future Custom Stores
+          |
+          v
+     Public API + Event Emitter
+          |
+          +--> Application Code
+          +--> Optional API Radar UI
+```
+
+### Architecture rules
+
+1. Core must not import or depend on UI.
+2. Runtime-specific instrumentation lives in adapters.
+3. All adapters produce the same normalized request model.
+4. Storage is replaceable through a defined interface.
+5. Detection modules are independently testable.
+6. UI consumes public Core APIs only.
+7. Instrumentation preserves original request behavior.
+
+---
+
+## 10. Privacy and Reliability Requirements
+
+### Privacy
+
+- Request and response bodies are disabled by default.
+- Authorization, Cookie, and Set-Cookie headers are redacted.
+- Redaction occurs before data is stored or emitted.
+- Query parameters containing secrets can be configured for redaction.
+- Users can configure additional redaction rules.
+- No telemetry is sent externally by default.
+
+### Non-invasive instrumentation
+
+- Never execute the original request more than once.
+- Never consume or lock the application's response body.
+- Preserve original response and error behavior.
+- Preserve XHR method context and lifecycle behavior.
+- Restore original globals when destroyed, where safe.
+- Handle multiple Radar instances without clobbering patches.
+- Keep request history bounded.
+
+### Performance
+
+- Use bounded storage.
+- Avoid expensive synchronous work in the request hot path.
+- Keep dashboard rendering separate from request capture.
+- Benchmark instrumentation overhead.
+- Ensure repeated start/stop cycles do not leak listeners or references.
+
+---
+
+## 11. Development Roadmap
+
+### M0 — Project Foundation
+
+- [ ] Create public GitHub repository.
+- [ ] Set up pnpm monorepo.
+- [ ] Configure TypeScript strict mode.
+- [ ] Configure build tooling.
+- [ ] Configure Vitest.
+- [ ] Configure ESLint and Prettier.
+- [ ] Add MIT license.
+- [ ] Add contribution guidelines.
+- [ ] Define package naming and export conventions.
+
+**Deliverable:** Monorepo with working build and test commands.
+
+### M1 — Core Engine
+
+- [ ] Implement `createRadar()`.
+- [ ] Implement lifecycle manager.
+- [ ] Implement event emitter.
+- [ ] Define request and event types.
+- [ ] Implement memory storage.
+- [ ] Implement bounded history.
+- [ ] Implement public query API.
+- [ ] Add core unit tests.
+
+**Deliverable:** Runtime-independent Core engine.
+
+### M2 — Browser Adapter
+
+- [ ] Implement Fetch instrumentation.
+- [ ] Implement XMLHttpRequest instrumentation.
+- [ ] Normalize request records.
+- [ ] Measure request duration.
+- [ ] Handle HTTP errors.
+- [ ] Handle network errors.
+- [ ] Handle aborts.
+- [ ] Restore original functions.
+- [ ] Add browser integration tests.
+
+**Deliverable:** Browser request monitoring.
+
+### M3 — Node.js Adapters
+
+- [ ] Implement Node global Fetch adapter.
+- [ ] Implement HTTP/HTTPS instrumentation.
+- [ ] Normalize Node request records.
+- [ ] Handle Node request lifecycle.
+- [ ] Add Node compatibility tests.
+- [ ] Verify adapter teardown behavior.
+
+**Deliverable:** Node.js request monitoring.
+
+### M4 — Detection Engine
+
+- [ ] Implement slow request detector.
+- [ ] Implement HTTP error detector.
+- [ ] Implement network error detector.
+- [ ] Implement duplicate request detector.
+- [ ] Implement latency statistics.
+- [ ] Implement endpoint aggregation.
+- [ ] Add detector tests.
+
+**Deliverable:** Monitoring and detection features.
+
+### M5 — Dashboard UI
+
+- [ ] Create dashboard shell.
+- [ ] Build overview cards.
+- [ ] Build live request table.
+- [ ] Build request detail inspector.
+- [ ] Add headers viewer.
+- [ ] Add optional body preview.
+- [ ] Add latency charts.
+- [ ] Add filters and search.
+- [ ] Add dark and light themes.
+- [ ] Test UI against the public Core API.
+
+**Deliverable:** Optional UI package.
+
+### M6 — Documentation and Quality
+
+- [ ] Write README.
+- [ ] Write installation guide.
+- [ ] Document configuration.
+- [ ] Document public API.
+- [ ] Add Vanilla JS example.
+- [ ] Add React example.
+- [ ] Add Vue example.
+- [ ] Add Node.js example.
+- [ ] Add architecture documentation.
+- [ ] Add browser integration tests.
+- [ ] Add performance benchmarks.
+- [ ] Verify package contents and exports.
+
+**Deliverable:** Release candidate and complete documentation.
+
+### M7 — Public Release
+
+- [ ] Configure GitHub Actions CI.
+- [ ] Configure Changesets.
+- [ ] Configure NPM publishing.
+- [ ] Test installation in clean projects.
+- [ ] Publish Core package.
+- [ ] Publish UI package.
+- [ ] Create GitHub release.
+- [ ] Publish changelog.
+- [ ] Announce the project.
+
+**Deliverable:** Public NPM release and GitHub repository.
+
+---
+
+## 12. Git Workflow
+
+```text
+main
+ |
+ +-- feat/core-engine
+ +-- feat/fetch-interceptor
+ +-- feat/xhr-interceptor
+ +-- feat/node-adapter
+ +-- feat/detection-engine
+ +-- feat/dashboard
+       |
+       v
+   Pull Request
+       |
+       v
+   Tests + Lint
+       |
+       v
+     Review
+       |
+       v
+      main
+       |
+       v
+  GitHub Release
+       |
+       v
+   NPM Publish
+```
+
+### Commit convention
+
+```text
+feat: add fetch interceptor
+fix: restore original fetch on destroy
+test: add xhr interceptor tests
+docs: update installation guide
+refactor: separate detection engine
+```
+
+---
+
+## 13. Definition of Done
+
+A feature is complete only when:
+
+- [ ] Source code is implemented.
+- [ ] TypeScript types are available.
+- [ ] Unit tests cover normal behavior.
+- [ ] Edge cases are handled.
+- [ ] Original request behavior is preserved.
+- [ ] Sensitive data is protected.
+- [ ] Documentation is updated.
+- [ ] Build succeeds.
+- [ ] CI passes.
+
+### Release quality gates
+
+| Requirement | Target |
+|---|---|
+| TypeScript strict mode | Required |
+| Unit tests | Core modules covered |
+| Browser integration tests | Required |
+| Node integration tests | Required before Node support is declared stable |
+| Privacy protection | Safe defaults |
+| Framework dependency | None in Core |
+| Backend dependency | None |
+| Build output | ESM + CJS |
+| Type declarations | `.d.ts` |
+| Documentation | Complete |
+| CI | Passing |
+
+---
+
+## 14. Initial Backlog
+
+### Foundation
+
+- [ ] Create GitHub repository `api-radar`.
+- [ ] Set up pnpm monorepo.
+- [ ] Set up TypeScript strict mode.
+- [ ] Configure tsup.
+- [ ] Configure Vitest.
+- [ ] Configure ESLint and Prettier.
+- [ ] Add MIT license.
+
+### Core Engine
+
+- [ ] Implement `createRadar()`.
+- [ ] Implement lifecycle manager.
+- [ ] Implement event emitter.
+- [ ] Define `RadarRequest` interface.
+- [ ] Implement memory storage.
+- [ ] Implement public API.
+
+### Browser Monitoring
+
+- [ ] Implement Fetch interceptor.
+- [ ] Implement XHR interceptor.
+- [ ] Implement request normalizer.
+- [ ] Implement duration tracking.
+- [ ] Implement interceptor restoration.
+
+### Detection
+
+- [ ] Implement slow request detector.
+- [ ] Implement HTTP error detector.
+- [ ] Implement network error detector.
+- [ ] Implement duplicate detector.
+- [ ] Implement statistics engine.
+
+### Release
+
+- [ ] Write professional README.
+- [ ] Set up GitHub Actions.
+- [ ] Configure NPM package metadata.
+- [ ] Test package installation in a clean project.
+- [ ] Publish an alpha version.
+
+---
+
+## 15. Release Strategy
+
+Suggested milestones (not mandatory NPM releases):
+
+| Milestone | Target |
+|---|---|
+| `0.1.0` | Initial Core |
+| `0.2.0` | Browser monitoring |
+| `0.3.0` | Node monitoring |
+| `0.4.0` | Detection engine |
+| `0.5.0` | Dashboard beta |
+| `1.0.0` | Stable public release |
+
+Use Changesets to manage package versions and changelogs. Publish only packages that are ready and tested.
+
+---
+
+## 16. Immediate Next Step
+
+Start with **M0 — Project Foundation**.
+
+Do not build the dashboard first. Establish a clean monorepo, package boundaries, TypeScript configuration, build pipeline, test pipeline, and contribution standards before implementing monitoring behavior.

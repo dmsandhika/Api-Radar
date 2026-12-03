@@ -66,13 +66,14 @@ describe('browser lifecycle integration', () => {
     expect(nativeFetch).toHaveBeenCalledTimes(1);
   });
 
-  it('does not patch Node Fetch without browser globals', () => {
+  it('selects Node Fetch when browser globals are absent', () => {
     vi.stubGlobal('window', undefined);
     vi.stubGlobal('document', undefined);
     const nativeFetch = globalThis.fetch;
     const radar = createRadar();
     radar.start();
-    expect(globalThis.fetch).toBe(nativeFetch);
+    expect(globalThis.fetch).not.toBe(nativeFetch);
     radar.destroy();
+    expect(globalThis.fetch).toBe(nativeFetch);
   });
 });

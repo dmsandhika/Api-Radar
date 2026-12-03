@@ -11,9 +11,9 @@ A lightweight, privacy-first HTTP observability toolkit for JavaScript applicati
 
 ## Status
 
-🚧 Early development. Browser Fetch/XHR interception is available; Node.js adapters and real-browser integration tests are not yet complete. APIs are not stable and this package is not published yet.
+🚧 Early development. Browser Fetch/XHR and Node Fetch/HTTP(S) interception are available; automated real-browser integration tests remain pending. APIs are not stable and this package is not published yet.
 
-In browser environments, `start()` captures Fetch and XHR automatically. In Node.js, `start()` does not capture traffic yet; `record()` remains available for manual integration.
+In browsers, `start()` captures Fetch and XHR automatically. In Node.js, import from `@dmsandhika/api-radar/node` for Fetch and HTTP(S) capture. `record()` remains available for manual integration.
 
 ## Requirements
 
@@ -42,6 +42,21 @@ radar.start(); // Patches browser Fetch and XMLHttpRequest.
 radar.stop(); // Restores the originals when no other Radar instance uses them.
 ```
 
+## Node.js monitoring
+
+```ts
+import { createRadar } from '@dmsandhika/api-radar/node';
+
+const radar = createRadar();
+radar.on('request', (request) => console.log(request));
+radar.start(); // Patches global fetch plus node:http / node:https.
+
+// fetch(), http.get(), http.request(), https.get(), and https.request()
+// are captured automatically. Bodies are never read by the adapter.
+```
+
+Use `monitor: { fetch: false }` or `monitor: { nodeHttp: false }` to opt out. The default `@dmsandhika/api-radar` entrypoint stays runtime-agnostic and does not import Node builtins.
+
 ## Core engine (manual integration)
 
 ```ts
@@ -51,7 +66,7 @@ const radar = createRadar({ storage: { maxRequests: 500 } });
 radar.on('request', (request) => console.log(request));
 radar.start();
 
-// Until runtime adapters land, records must be supplied manually.
+// For custom transports, records can still be supplied manually.
 radar.record({
   method: 'GET',
   url: '/api/items',

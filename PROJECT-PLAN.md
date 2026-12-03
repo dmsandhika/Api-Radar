@@ -15,18 +15,18 @@
 
 > Last updated: 2026-12-03
 
-| Milestone                      | Status                                             |
-| ------------------------------ | -------------------------------------------------- |
-| M0 — Project Foundation        | ✅ Complete                                        |
-| M1 — Core Engine               | ✅ Complete                                        |
-| M2 — Browser Adapter           | 🟡 In progress (browser integration tests pending) |
-| M3 — Node.js Adapters          | ⬜ Pending                                         |
-| M4 — Detection Engine          | ⬜ Pending                                         |
-| M5 — Dashboard UI              | ⬜ Pending                                         |
-| M6 — Documentation and Quality | ⬜ Pending                                         |
-| M7 — Public Release            | ⬜ Pending                                         |
+| Milestone                      | Status                                                       |
+| ------------------------------ | ------------------------------------------------------------ |
+| M0 — Project Foundation        | ✅ Complete                                                  |
+| M1 — Core Engine               | ✅ Complete                                                  |
+| M2 — Browser Adapter           | 🟡 Manual smoke test passed; automated browser tests pending |
+| M3 — Node.js Adapters          | ✅ Complete                                                  |
+| M4 — Detection Engine          | ⏳ Next                                                      |
+| M5 — Dashboard UI              | ⬜ Pending                                                   |
+| M6 — Documentation and Quality | ⬜ Pending                                                   |
+| M7 — Public Release            | ⬜ Pending                                                   |
 
-**Current state:** M1 Core engine is ready. M2 browser Fetch/XHR interception is implemented and covered by Vitest/fake-XHR tests; real-browser integration tests (Playwright) remain pending. Node adapters remain in M3.
+**Current state:** M1 Core engine and M3 Node Fetch/HTTP(S) adapters are implemented with Node integration tests. M2 browser Fetch/XHR interception passed the user-reported manual smoke test; automated real-browser tests (Playwright) remain pending. Node HTTP(S) is available via the `@dmsandhika/api-radar/node` entrypoint.
 
 ---
 
@@ -158,8 +158,8 @@ api-radar/
 
 - [x] Fetch interceptor (browser).
 - [x] XMLHttpRequest interceptor (browser).
-- [ ] Node global Fetch adapter.
-- [ ] Node HTTP/HTTPS adapter.
+- [x] Node global Fetch adapter.
+- [x] Node HTTP/HTTPS adapter (via `/node` entrypoint).
 - [x] Normalized request history.
 - [x] Duration tracking (browser adapters measure automatically; Core also calculates from timestamps).
 - [x] HTTP error detection (classification of records provided by adapters).
@@ -420,20 +420,20 @@ API Radar SDK
 - [x] Handle network errors.
 - [x] Handle aborts.
 - [x] Restore original functions (where safe; shared patches across instances).
-- [ ] Add browser integration tests (real browser / Playwright; Vitest and fake-XHR tests are present).
+- [ ] Add automated browser integration tests (real browser / Playwright; manual browser smoke test reported successful, Vitest and fake-XHR tests present).
 
 **Deliverable:** Browser request monitoring implemented; real-browser validation pending.
 
 ### M3 — Node.js Adapters
 
-- [ ] Implement Node global Fetch adapter.
-- [ ] Implement HTTP/HTTPS instrumentation.
-- [ ] Normalize Node request records.
-- [ ] Handle Node request lifecycle.
-- [ ] Add Node compatibility tests.
-- [ ] Verify adapter teardown behavior.
+- [x] Implement Node global Fetch adapter.
+- [x] Implement HTTP/HTTPS instrumentation (synchronous `/node` entrypoint).
+- [x] Normalize Node request records.
+- [x] Handle Node request lifecycle.
+- [x] Add Node compatibility tests (HTTP server, Fetch, HTTPS patching).
+- [x] Verify adapter teardown behavior.
 
-**Deliverable:** Node.js request monitoring.
+**Deliverable:** ✅ Node.js request monitoring (HTTPS live-request validation may be expanded later).
 
 ### M4 — Detection Engine
 

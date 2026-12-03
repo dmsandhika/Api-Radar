@@ -7,6 +7,7 @@ export interface RadarOptions {
   monitor?: {
     fetch?: boolean;
     xhr?: boolean;
+    nodeHttp?: boolean;
   };
 
   detection?: {
@@ -35,6 +36,7 @@ export interface RadarConfig {
   readonly monitor: {
     readonly fetch: boolean;
     readonly xhr: boolean;
+    readonly nodeHttp: boolean;
   };
 
   readonly detection: {
@@ -79,6 +81,7 @@ export function resolveConfig(options: RadarOptions = {}): RadarConfig {
     monitor: {
       fetch: options.monitor?.fetch ?? true,
       xhr: options.monitor?.xhr ?? true,
+      nodeHttp: options.monitor?.nodeHttp ?? true,
     },
     detection: {
       slowRequestThreshold,

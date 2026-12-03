@@ -481,14 +481,14 @@ API Radar SDK
 
 ### M7 — Public Release
 
-- [x] Configure GitHub Actions CI (push/PR workflow; remote run to confirm).
+- [x] Configure GitHub Actions CI (push/PR workflow; GitHub run passed on `37e24b2`).
 - [x] Configure Changesets.
 - [x] Configure NPM publishing (manual release workflow and package metadata).
 - [x] Test installation in clean projects from npm registry (npm install 0.1.0, ESM/CJS/Node/UI imports and TypeScript typecheck).
 - [x] Publish Core package (`@dmsandhika/api-radar@0.1.0` on npm).
 - [x] Publish UI package (`@dmsandhika/api-radar-ui@0.1.0` on npm).
 - [ ] Create GitHub release.
-- [ ] Publish changelog.
+- [x] Publish changelog (`CHANGELOG.md`).
 - [ ] Announce the project.
 
 **Deliverable:** Public NPM release and GitHub repository.

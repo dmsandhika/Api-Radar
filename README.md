@@ -108,6 +108,7 @@ Add `<radar-dashboard></radar-dashboard>` to the page. The dashboard shows overv
 - [Architecture](docs/architecture.md) — adapters, data flow and safety model.
 - [Examples](examples/README.md) — vanilla browser, React, Vue and Node.
 - [Landing page](site/README.md) — static site preview and deployment notes.
+- [Changelog](CHANGELOG.md) — release notes and known limitations.
 
 ## Examples
 

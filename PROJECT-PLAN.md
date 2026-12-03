@@ -11,6 +11,25 @@
 
 ---
 
+## Progress
+
+> Last updated: 2026-12-03
+
+| Milestone                      | Status      |
+| ------------------------------ | ----------- |
+| M0 — Project Foundation        | ✅ Complete |
+| M1 — Core Engine               | ⏳ Next     |
+| M2 — Browser Adapter           | ⬜ Pending  |
+| M3 — Node.js Adapters          | ⬜ Pending  |
+| M4 — Detection Engine          | ⬜ Pending  |
+| M5 — Dashboard UI              | ⬜ Pending  |
+| M6 — Documentation and Quality | ⬜ Pending  |
+| M7 — Public Release            | ⬜ Pending  |
+
+**Current state:** monorepo foundation is ready — `build`, `test`, `typecheck`, `lint`, and `format:check` all pass. No monitoring behavior has been implemented yet.
+
+---
+
 ## 1. Product Vision
 
 API Radar is an open-source toolkit that monitors HTTP activity in JavaScript applications.
@@ -376,7 +395,7 @@ API Radar SDK
 - [x] Add contribution guidelines.
 - [x] Define package naming and export conventions.
 
-**Deliverable:** Monorepo with working build and test commands.
+**Deliverable:** ✅ Monorepo with working build and test commands.
 
 ### M1 — Core Engine
 

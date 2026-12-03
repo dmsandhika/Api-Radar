@@ -26,7 +26,7 @@
 | M6 — Documentation and Quality | ⬜ Pending                                                   |
 | M7 — Public Release            | ⬜ Pending                                                   |
 
-**Current state:** M1 Core engine and M3 Node Fetch/HTTP(S) adapters are implemented with Node integration tests. M2 browser Fetch/XHR interception passed the user-reported manual smoke test; automated real-browser tests (Playwright) remain pending. Node HTTP(S) is available via the `@dmsandhika/api-radar/node` entrypoint.
+**Current state:** M1 Core engine and M3 Node Fetch/HTTP(S) adapters are implemented with Node integration tests. M2 browser Fetch/XHR interception passed the user-reported manual smoke test; automated real-browser tests (Playwright) remain pending. Node HTTP(S) is selected via the package's `node` conditional export (or explicit `/node` entrypoint).
 
 ---
 

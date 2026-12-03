@@ -13,7 +13,7 @@ A lightweight, privacy-first HTTP observability toolkit for JavaScript applicati
 
 🚧 Early development. Browser Fetch/XHR and Node Fetch/HTTP(S) interception are available; automated real-browser integration tests remain pending. APIs are not stable and this package is not published yet.
 
-In browsers, `start()` captures Fetch and XHR automatically. In Node.js, import from `@dmsandhika/api-radar/node` for Fetch and HTTP(S) capture. `record()` remains available for manual integration.
+In browsers, `start()` captures Fetch and XHR automatically. In Node.js, the package's conditional export selects the Node entrypoint for Fetch and HTTP(S) capture; `/node` is also available explicitly. `record()` remains available for manual integration.
 
 ## Requirements
 
@@ -45,7 +45,7 @@ radar.stop(); // Restores the originals when no other Radar instance uses them.
 ## Node.js monitoring
 
 ```ts
-import { createRadar } from '@dmsandhika/api-radar/node';
+import { createRadar } from '@dmsandhika/api-radar';
 
 const radar = createRadar();
 radar.on('request', (request) => console.log(request));
@@ -55,7 +55,7 @@ radar.start(); // Patches global fetch plus node:http / node:https.
 // are captured automatically. Bodies are never read by the adapter.
 ```
 
-Use `monitor: { fetch: false }` or `monitor: { nodeHttp: false }` to opt out. The default `@dmsandhika/api-radar` entrypoint stays runtime-agnostic and does not import Node builtins.
+Use `monitor: { fetch: false }` or `monitor: { nodeHttp: false }` to opt out. Conditional exports keep the browser bundle free of Node builtins.
 
 ## Core engine (manual integration)
 

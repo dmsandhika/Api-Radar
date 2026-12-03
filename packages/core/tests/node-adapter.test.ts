@@ -60,10 +60,21 @@ describe('Node runtime adapter', () => {
     expect(await get(`${base}/error`)).toBe(500);
     await vi.waitFor(() => expect(radar.getRequests()).toHaveLength(2));
     expect(radar.getErrors()).toHaveLength(1);
-    const request = http.request(`${base}/ok`, (res) => res.resume());
+    const request = http.request(
+      `${base}/ok`,
+      { method: 'POST', headers: { Authorization: 'Bearer secret', 'X-Test': 'yes' } },
+      (res) => res.resume(),
+    );
     request.end();
     await vi.waitFor(() => expect(radar.getRequests()).toHaveLength(3));
-    expect(radar.getRequests().filter((item) => item.url.endsWith('/ok'))).toHaveLength(2);
+    const records = radar.getRequests().filter((item) => item.url.endsWith('/ok'));
+    expect(records).toHaveLength(2);
+    expect(records[1]).toMatchObject({
+      method: 'POST',
+      type: 'success',
+      requestHeaders: { Authorization: '[REDACTED]', 'X-Test': 'yes' },
+      responseHeaders: { 'x-demo': 'yes' },
+    });
     radar.stop();
     expect(globalThis.fetch).toBe(nativeFetch);
     expect(http.request).toBe(nativeRequest);

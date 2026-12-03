@@ -11,9 +11,9 @@ A lightweight, privacy-first HTTP observability toolkit for JavaScript applicati
 
 ## Status
 
-🚧 Early development. The runtime-independent Core engine is implemented, but HTTP interception (Fetch/XHR/Node) is not yet available. APIs are not stable and this package is not published yet.
+🚧 Early development. Browser Fetch/XHR interception is available; Node.js adapters and real-browser integration tests are not yet complete. APIs are not stable and this package is not published yet.
 
-The current `record()` method is a low-level hook for adapters or manual integration; calling `start()` alone does **not** capture HTTP traffic yet.
+In browser environments, `start()` captures Fetch and XHR automatically. In Node.js, `start()` does not capture traffic yet; `record()` remains available for manual integration.
 
 ## Requirements
 
@@ -27,6 +27,19 @@ corepack enable
 pnpm install
 pnpm build
 pnpm test
+```
+
+## Browser monitoring
+
+```ts
+import { createRadar } from '@dmsandhika/api-radar';
+
+const radar = createRadar();
+radar.on('request', (request) => console.log(request));
+radar.start(); // Patches browser Fetch and XMLHttpRequest.
+
+// Your existing fetch() and XMLHttpRequest calls are captured automatically.
+radar.stop(); // Restores the originals when no other Radar instance uses them.
 ```
 
 ## Core engine (manual integration)

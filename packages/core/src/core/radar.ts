@@ -12,6 +12,8 @@ import { classifyRequest } from '../detectors/classify';
 import { isSlowRequest } from '../detectors/slow';
 import { RadarLifecycle } from '../engine/lifecycle';
 import { RadarEmitter } from '../events/emitter';
+import { installBrowserFetch } from '../interceptors/fetch/browser';
+import { installBrowserXhr } from '../interceptors/xhr/browser';
 import { redactHeaders, redactUrl } from '../privacy/redactor';
 import { MemoryStorage } from '../storage/memory';
 import type { RadarStorage } from '../storage/types';
@@ -46,6 +48,7 @@ class RadarImpl implements Radar {
   private readonly storage: RadarStorage;
   private readonly emitter = new RadarEmitter<RadarEventMap>();
   private readonly lifecycle = new RadarLifecycle();
+  private teardowns: Array<() => void> = [];
 
   constructor(options: RadarOptions = {}) {
     this.config = resolveConfig(options);
@@ -61,11 +64,22 @@ class RadarImpl implements Radar {
       return;
     }
 
-    this.lifecycle.start();
+    if (!this.lifecycle.start()) return;
+
+    // Node's global Fetch has a distinct adapter in M3. Never patch it here.
+    const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+    if (this.config.adapter === 'node' || !isBrowser) return;
+
+    const record = (input: RadarRequestInput) => {
+      this.record(input);
+    };
+    if (this.config.monitor.fetch) this.teardowns.push(installBrowserFetch(record));
+    if (this.config.monitor.xhr) this.teardowns.push(installBrowserXhr(record));
   }
 
   stop(): void {
-    this.lifecycle.stop();
+    if (!this.lifecycle.stop()) return;
+    for (const teardown of this.teardowns.splice(0).reverse()) teardown();
   }
 
   clear(): void {
@@ -73,6 +87,9 @@ class RadarImpl implements Radar {
   }
 
   destroy(): void {
+    if (this.lifecycle.stop()) {
+      for (const teardown of this.teardowns.splice(0).reverse()) teardown();
+    }
     this.lifecycle.destroy();
     this.storage.clear();
     this.emitter.removeAll();

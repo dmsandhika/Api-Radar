@@ -15,18 +15,18 @@
 
 > Last updated: 2026-12-03
 
-| Milestone                      | Status      |
-| ------------------------------ | ----------- |
-| M0 — Project Foundation        | ✅ Complete |
-| M1 — Core Engine               | ✅ Complete |
-| M2 — Browser Adapter           | ⏳ Next     |
-| M3 — Node.js Adapters          | ⬜ Pending  |
-| M4 — Detection Engine          | ⬜ Pending  |
-| M5 — Dashboard UI              | ⬜ Pending  |
-| M6 — Documentation and Quality | ⬜ Pending  |
-| M7 — Public Release            | ⬜ Pending  |
+| Milestone                      | Status                                             |
+| ------------------------------ | -------------------------------------------------- |
+| M0 — Project Foundation        | ✅ Complete                                        |
+| M1 — Core Engine               | ✅ Complete                                        |
+| M2 — Browser Adapter           | 🟡 In progress (browser integration tests pending) |
+| M3 — Node.js Adapters          | ⬜ Pending                                         |
+| M4 — Detection Engine          | ⬜ Pending                                         |
+| M5 — Dashboard UI              | ⬜ Pending                                         |
+| M6 — Documentation and Quality | ⬜ Pending                                         |
+| M7 — Public Release            | ⬜ Pending                                         |
 
-**Current state:** M1 Core engine is ready — lifecycle, normalized request records, privacy redaction, event emitter, bounded memory storage, and query API are implemented and tested. HTTP interception is not yet implemented; browser Fetch/XHR and Node adapters remain in M2–M3.
+**Current state:** M1 Core engine is ready. M2 browser Fetch/XHR interception is implemented and covered by Vitest/fake-XHR tests; real-browser integration tests (Playwright) remain pending. Node adapters remain in M3.
 
 ---
 
@@ -156,19 +156,19 @@ api-radar/
 
 ### P0 — MVP / Required Core Features
 
-- [ ] Fetch interceptor.
-- [ ] XMLHttpRequest interceptor.
+- [x] Fetch interceptor (browser).
+- [x] XMLHttpRequest interceptor (browser).
 - [ ] Node global Fetch adapter.
 - [ ] Node HTTP/HTTPS adapter.
 - [x] Normalized request history.
-- [ ] Duration tracking (automatic measurement in runtime adapters; Core can calculate from provided timestamps).
+- [x] Duration tracking (browser adapters measure automatically; Core also calculates from timestamps).
 - [x] HTTP error detection (classification of records provided by adapters).
 - [x] Network error detection (classification of records provided by adapters).
 - [x] Slow request detection (based on normalized duration).
 - [x] Event emitter.
 - [x] Bounded in-memory storage.
 - [x] Privacy redaction (headers by default; query parameters configurable).
-- [x] Start, stop, clear, and destroy lifecycle (Core only; adapter teardown remains M2–M3).
+- [x] Start, stop, clear, and destroy lifecycle (Core and browser adapters; Node teardown remains M3).
 
 ### P1 — Advanced Monitoring
 
@@ -412,17 +412,17 @@ API Radar SDK
 
 ### M2 — Browser Adapter
 
-- [ ] Implement Fetch instrumentation.
-- [ ] Implement XMLHttpRequest instrumentation.
-- [ ] Normalize request records.
-- [ ] Measure request duration.
-- [ ] Handle HTTP errors.
-- [ ] Handle network errors.
-- [ ] Handle aborts.
-- [ ] Restore original functions.
-- [ ] Add browser integration tests.
+- [x] Implement Fetch instrumentation.
+- [x] Implement XMLHttpRequest instrumentation.
+- [x] Normalize request records.
+- [x] Measure request duration.
+- [x] Handle HTTP errors.
+- [x] Handle network errors.
+- [x] Handle aborts.
+- [x] Restore original functions (where safe; shared patches across instances).
+- [ ] Add browser integration tests (real browser / Playwright; Vitest and fake-XHR tests are present).
 
-**Deliverable:** Browser request monitoring.
+**Deliverable:** Browser request monitoring implemented; real-browser validation pending.
 
 ### M3 — Node.js Adapters
 
@@ -593,11 +593,11 @@ A feature is complete only when:
 
 ### Browser Monitoring
 
-- [ ] Implement Fetch interceptor.
-- [ ] Implement XHR interceptor.
-- [ ] Implement request normalizer.
-- [ ] Implement duration tracking.
-- [ ] Implement interceptor restoration.
+- [x] Implement Fetch interceptor.
+- [x] Implement XHR interceptor.
+- [x] Implement request normalizer.
+- [x] Implement duration tracking.
+- [x] Implement interceptor restoration.
 
 ### Detection
 

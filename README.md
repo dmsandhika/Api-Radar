@@ -4,7 +4,7 @@
 
 API Radar is a lightweight, privacy-first HTTP observability toolkit for JavaScript applications. It observes browser Fetch/XHR and Node.js Fetch/HTTP(S), keeps bounded request history in memory, and can surface the data through events, typed queries, or an optional dashboard.
 
-> **Status:** `0.1.0` source workspace. Core browser/Node instrumentation and the optional Lit dashboard are implemented. Browser automation and local benchmarks are available; the API may change, and packages are **not published to npm**.
+> **Status:** `0.1.0` published on npm. Core browser/Node instrumentation and the optional Lit dashboard are implemented. Browser automation and local benchmarks are available; the API may change before `1.0.0`.
 
 ## Why API Radar
 
@@ -21,9 +21,15 @@ API Radar is a lightweight, privacy-first HTTP observability toolkit for JavaScr
 - pnpm 9+ (the project pins pnpm 9.15.4)
 - A browser with Fetch/XHR for browser examples
 
-## Install and verify
+## Install
 
-The packages are not on npm yet, so use this repository:
+```bash
+npm install @dmsandhika/api-radar
+# Optional dashboard:
+npm install @dmsandhika/api-radar-ui
+```
+
+No clone is required to use the packages. To develop the repository instead:
 
 ```bash
 corepack enable

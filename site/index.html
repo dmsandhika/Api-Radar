@@ -48,8 +48,8 @@
             calls, repeated requests, and failures without building an observability stack first.
           </p>
           <div class="hero-actions">
-            <a class="button-primary" href="https://github.com/dmsandhika/Api-Radar"
-              >Explore the repository <span aria-hidden="true">↗</span></a
+            <a class="button-primary" href="https://www.npmjs.com/package/@dmsandhika/api-radar"
+              >Install from npm <span aria-hidden="true">↗</span></a
             >
             <a class="text-link" href="#instrument"
               >Inspect the preview <span aria-hidden="true">↓</span></a
@@ -193,8 +193,8 @@
             <p class="section-index">Get started</p>
             <h2 id="start-title">A few lines to<br />start seeing.</h2>
             <p>
-              Clone the repository and try the local browser dashboard. Packages are not published
-              to npm yet.
+              Install the Core package from npm, then add the optional dashboard when you need a
+              visual view. No repository clone required.
             </p>
             <a
               class="text-link"
@@ -203,14 +203,16 @@
             >
           </div>
           <div class="code-card">
-            <div class="code-head"><span>Browser · API sketch</span><span>TypeScript</span></div>
-            <pre><code><span class="code-key">import</span> { createRadar } <span class="code-key">from</span> <span class="code-string">'@dmsandhika/api-radar'</span>;
+            <div class="code-head"><span>Install</span><span>npm + TypeScript</span></div>
+            <pre><code>npm install @dmsandhika/api-radar @dmsandhika/api-radar-ui
+
+<span class="code-key">import</span> { createRadar } <span class="code-key">from</span> <span class="code-string">'@dmsandhika/api-radar'</span>;
 <span class="code-key">import</span> <span class="code-string">'@dmsandhika/api-radar-ui'</span>;
 
 <span class="code-key">const</span> radar = createRadar();
 document.querySelector(<span class="code-string">'radar-dashboard'</span>).radar = radar;
 radar.start();</code></pre>
-            <div class="code-bottom">Example API — use the workspace or a built package.</div>
+            <div class="code-bottom">Core and UI are available separately on npm.</div>
           </div>
         </div>
       </section>

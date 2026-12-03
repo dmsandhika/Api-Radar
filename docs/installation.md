@@ -1,10 +1,15 @@
 # Installation and first run
 
-> API Radar is currently a source-workspace project (v0.1.0). The packages have not been published to npm. Do not use `npm install @dmsandhika/api-radar` yet.
+`@dmsandhika/api-radar@0.1.0` and `@dmsandhika/api-radar-ui@0.1.0` are published on npm. Install them in your application:
 
-## Requirements
+```bash
+npm install @dmsandhika/api-radar
+npm install @dmsandhika/api-radar-ui # optional dashboard
+```
 
-Node.js 20+ and pnpm 9+ (the repository uses pnpm 9.15.4). Clone the repository, then from its root:
+No repository clone is needed. Continue below for browser and Node setup.
+
+To develop the repository itself, use Node.js 20+ and pnpm 9+ (the repository uses pnpm 9.15.4). Clone the repository, then from its root:
 
 ```bash
 corepack enable
@@ -13,7 +18,7 @@ pnpm build
 pnpm test
 ```
 
-The workspace packages are `@dmsandhika/api-radar` (Core) and `@dmsandhika/api-radar-ui` (optional Lit dashboard). For a local project, use pnpm workspace dependencies (`workspace:*`) when it is part of this workspace, or link the built package locally. The UI is currently marked private and is not independently installable from a registry. The [examples](../examples/README.md) run directly from this checkout.
+The [examples](../examples/README.md) run from the checkout against local source. The UI package is published and read-only with respect to Core; it never installs its own request interceptors.
 
 ## Browser
 

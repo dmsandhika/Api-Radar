@@ -1,6 +1,6 @@
 # API Radar landing page
 
-A static, dependency-free product landing page. The dashboard preview uses clearly labeled illustrative data and does **not** capture traffic. The monitoring packages are not published to npm yet.
+A static, dependency-free product landing page. The dashboard preview uses clearly labeled illustrative data and does **not** capture traffic. The monitoring packages are published on npm at version 0.1.0.
 
 ## Local preview
 

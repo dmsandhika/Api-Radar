@@ -1,6 +1,6 @@
 # Examples
 
-Run these from the repository root with Node.js 20+ and pnpm 9+. Packages are not published yet; the examples use local source or built output.
+Run these development examples from the repository root with Node.js 20+ and pnpm 9+. They use local source or built output; the Core and UI packages are also available from npm.
 
 | Example                              | What it demonstrates                         | Run instructions               |
 | ------------------------------------ | -------------------------------------------- | ------------------------------ |

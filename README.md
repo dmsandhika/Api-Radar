@@ -109,6 +109,7 @@ Add `<radar-dashboard></radar-dashboard>` to the page. The dashboard shows overv
 - [Examples](examples/README.md) — vanilla browser, React, Vue and Node.
 - [Landing page](site/README.md) — static site preview and deployment notes.
 - [Changelog](CHANGELOG.md) — release notes and known limitations.
+- [GitHub release v0.1.0](https://github.com/dmsandhika/Api-Radar/releases/tag/v0.1.0).
 
 ## Examples
 

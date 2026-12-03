@@ -487,11 +487,11 @@ API Radar SDK
 - [x] Test installation in clean projects from npm registry (npm install 0.1.0, ESM/CJS/Node/UI imports and TypeScript typecheck).
 - [x] Publish Core package (`@dmsandhika/api-radar@0.1.0` on npm).
 - [x] Publish UI package (`@dmsandhika/api-radar-ui@0.1.0` on npm).
-- [ ] Create GitHub release.
+- [x] Create GitHub release (`v0.1.0`).
 - [x] Publish changelog (`CHANGELOG.md`).
 - [ ] Announce the project.
 
-**Deliverable:** Public NPM release and GitHub repository.
+**Deliverable:** ✅ Public npm packages and GitHub release. Community announcement remains optional follow-up.
 
 ---
 

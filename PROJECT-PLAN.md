@@ -40,13 +40,13 @@ It helps developers understand API behavior without requiring an external monito
 
 The project uses a monorepo with independently publishable packages.
 
-| Package | Responsibility | Priority |
-|---|---|---|
-| `@dmsandhika/api-radar` | Core monitoring engine | MVP |
-| `@dmsandhika/api-radar-ui` | Optional visual dashboard | P2 |
-| `@dmsandhika/api-radar-react` | React integration | Future |
-| `@dmsandhika/api-radar-vue` | Vue integration | Future |
-| `@dmsandhika/api-radar-export` | HAR and advanced export | Future |
+| Package                        | Responsibility            | Priority |
+| ------------------------------ | ------------------------- | -------- |
+| `@dmsandhika/api-radar`        | Core monitoring engine    | MVP      |
+| `@dmsandhika/api-radar-ui`     | Optional visual dashboard | P2       |
+| `@dmsandhika/api-radar-react`  | React integration         | Future   |
+| `@dmsandhika/api-radar-vue`    | Vue integration           | Future   |
+| `@dmsandhika/api-radar-export` | HAR and advanced export   | Future   |
 
 Core must work independently. UI consumes the public Core API and must not implement its own HTTP instrumentation.
 
@@ -74,20 +74,20 @@ Do not assume browser Fetch and Node HTTP use the same interception mechanism. K
 
 ## 4. Technology Stack
 
-| Area | Technology |
-|---|---|
-| Language | TypeScript |
-| Monorepo | pnpm workspaces |
-| Build | tsup |
-| Unit testing | Vitest |
-| Browser testing | Playwright |
-| Dashboard | Lit + CSS (planned) |
-| Documentation | Markdown initially; VitePress later |
-| Linting | ESLint |
-| Formatting | Prettier |
-| Versioning | Changesets |
-| CI | GitHub Actions |
-| Registry | NPM |
+| Area            | Technology                          |
+| --------------- | ----------------------------------- |
+| Language        | TypeScript                          |
+| Monorepo        | pnpm workspaces                     |
+| Build           | tsup                                |
+| Unit testing    | Vitest                              |
+| Browser testing | Playwright                          |
+| Dashboard       | Lit + CSS (planned)                 |
+| Documentation   | Markdown initially; VitePress later |
+| Linting         | ESLint                              |
+| Formatting      | Prettier                            |
+| Versioning      | Changesets                          |
+| CI              | GitHub Actions                      |
+| Registry        | NPM                                 |
 
 ---
 
@@ -214,11 +214,7 @@ const radar = createRadar({
   privacy: {
     captureRequestBody: false,
     captureResponseBody: false,
-    redactHeaders: [
-      'authorization',
-      'cookie',
-      'set-cookie',
-    ],
+    redactHeaders: ['authorization', 'cookie', 'set-cookie'],
   },
 });
 
@@ -370,15 +366,15 @@ API Radar SDK
 
 ### M0 — Project Foundation
 
-- [ ] Create public GitHub repository.
-- [ ] Set up pnpm monorepo.
-- [ ] Configure TypeScript strict mode.
-- [ ] Configure build tooling.
-- [ ] Configure Vitest.
-- [ ] Configure ESLint and Prettier.
-- [ ] Add MIT license.
-- [ ] Add contribution guidelines.
-- [ ] Define package naming and export conventions.
+- [x] Create public GitHub repository.
+- [x] Set up pnpm monorepo.
+- [x] Configure TypeScript strict mode.
+- [x] Configure build tooling.
+- [x] Configure Vitest.
+- [x] Configure ESLint and Prettier.
+- [x] Add MIT license.
+- [x] Add contribution guidelines.
+- [x] Define package naming and export conventions.
 
 **Deliverable:** Monorepo with working build and test commands.
 
@@ -539,19 +535,19 @@ A feature is complete only when:
 
 ### Release quality gates
 
-| Requirement | Target |
-|---|---|
-| TypeScript strict mode | Required |
-| Unit tests | Core modules covered |
-| Browser integration tests | Required |
-| Node integration tests | Required before Node support is declared stable |
-| Privacy protection | Safe defaults |
-| Framework dependency | None in Core |
-| Backend dependency | None |
-| Build output | ESM + CJS |
-| Type declarations | `.d.ts` |
-| Documentation | Complete |
-| CI | Passing |
+| Requirement               | Target                                          |
+| ------------------------- | ----------------------------------------------- |
+| TypeScript strict mode    | Required                                        |
+| Unit tests                | Core modules covered                            |
+| Browser integration tests | Required                                        |
+| Node integration tests    | Required before Node support is declared stable |
+| Privacy protection        | Safe defaults                                   |
+| Framework dependency      | None in Core                                    |
+| Backend dependency        | None                                            |
+| Build output              | ESM + CJS                                       |
+| Type declarations         | `.d.ts`                                         |
+| Documentation             | Complete                                        |
+| CI                        | Passing                                         |
 
 ---
 
@@ -559,13 +555,13 @@ A feature is complete only when:
 
 ### Foundation
 
-- [ ] Create GitHub repository `api-radar`.
-- [ ] Set up pnpm monorepo.
-- [ ] Set up TypeScript strict mode.
-- [ ] Configure tsup.
-- [ ] Configure Vitest.
-- [ ] Configure ESLint and Prettier.
-- [ ] Add MIT license.
+- [x] Create GitHub repository `api-radar`.
+- [x] Set up pnpm monorepo.
+- [x] Set up TypeScript strict mode.
+- [x] Configure tsup.
+- [x] Configure Vitest.
+- [x] Configure ESLint and Prettier.
+- [x] Add MIT license.
 
 ### Core Engine
 
@@ -606,14 +602,14 @@ A feature is complete only when:
 
 Suggested milestones (not mandatory NPM releases):
 
-| Milestone | Target |
-|---|---|
-| `0.1.0` | Initial Core |
-| `0.2.0` | Browser monitoring |
-| `0.3.0` | Node monitoring |
-| `0.4.0` | Detection engine |
-| `0.5.0` | Dashboard beta |
-| `1.0.0` | Stable public release |
+| Milestone | Target                |
+| --------- | --------------------- |
+| `0.1.0`   | Initial Core          |
+| `0.2.0`   | Browser monitoring    |
+| `0.3.0`   | Node monitoring       |
+| `0.4.0`   | Detection engine      |
+| `0.5.0`   | Dashboard beta        |
+| `1.0.0`   | Stable public release |
 
 Use Changesets to manage package versions and changelogs. Publish only packages that are ready and tested.
 

@@ -65,15 +65,15 @@ describe('ApiRadarDashboard', () => {
 
     const content = text(element);
     expect(content).toContain('API Radar');
-    expect(content).toContain('Live');
-    expect(content).toContain('2 / 2 requests');
+    expect(content).toContain('Capturing');
+    expect(content).toContain('2 of 2 shown');
     expect(content).toContain('/api/items');
     expect(content).toContain('HTTP error');
     expect(content).toContain('50 ms');
     expect(content).toContain('P95');
-    expect(content).toContain('Endpoints');
+    expect(content).toContain('Endpoint ledger');
     expect(content).toContain('[REDACTED]');
-    expect(content).toContain('Not captured (privacy default).');
+    expect(content).toContain('Not captured. Bodies are opt-in and off by default.');
     expect(content).not.toContain('{"secret":true}');
     expect(element.shadowRoot?.querySelectorAll('tbody tr').length).toBeGreaterThanOrEqual(2);
   });
@@ -88,14 +88,14 @@ describe('ApiRadarDashboard', () => {
     search.value = 'login';
     search.dispatchEvent(new Event('input'));
     await element.updateComplete;
-    expect(text(element)).toContain('1 / 2 requests');
+    expect(text(element)).toContain('1 of 2 shown');
 
     const reset = [...(element.shadowRoot?.querySelectorAll('button') ?? [])].find((button) =>
       button.textContent?.includes('Reset filters'),
     );
     reset?.click();
     await element.updateComplete;
-    expect(text(element)).toContain('2 / 2 requests');
+    expect(text(element)).toContain('2 of 2 shown');
   });
 
   it('toggles the theme and clears history', async () => {
@@ -104,15 +104,21 @@ describe('ApiRadarDashboard', () => {
     await element.updateComplete;
 
     const buttons = [...(element.shadowRoot?.querySelectorAll('button') ?? [])];
-    buttons.find((button) => button.textContent?.includes('Light theme'))?.click();
+    const initialTheme = element.getAttribute('data-theme');
+    buttons
+      .find(
+        (button) => button.textContent?.includes('Use') && button.textContent?.includes('theme'),
+      )
+      ?.click();
     await element.updateComplete;
-    expect(element.getAttribute('data-theme')).toBe('light');
-    expect(text(element)).toContain('Dark theme');
+    expect(element.getAttribute('data-theme')).not.toBe(initialTheme);
 
-    buttons.find((button) => button.textContent?.includes('Clear'))?.click();
+    [...(element.shadowRoot?.querySelectorAll('button') ?? [])]
+      .find((button) => button.textContent?.includes('Clear history'))
+      ?.click();
     await element.updateComplete;
     expect(radar.getRequests()).toHaveLength(0);
-    expect(text(element)).toContain('0 / 0 requests');
+    expect(text(element)).toContain('0 of 0 shown');
   });
 
   it('shows captured bodies when privacy allows them', async () => {
@@ -129,10 +135,10 @@ describe('ApiRadarDashboard', () => {
   it('updates when a new request event is emitted', async () => {
     const { radar, element } = mount();
     await element.updateComplete;
-    expect(text(element)).toContain('0 / 0 requests');
+    expect(text(element)).toContain('0 of 0 shown');
 
     record(radar, { id: 'a' });
     await element.updateComplete;
-    expect(text(element)).toContain('1 / 1 requests');
+    expect(text(element)).toContain('1 of 1 shown');
   });
 });

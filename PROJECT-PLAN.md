@@ -481,10 +481,10 @@ API Radar SDK
 
 ### M7 — Public Release
 
-- [ ] Configure GitHub Actions CI.
-- [ ] Configure Changesets.
-- [ ] Configure NPM publishing.
-- [ ] Test installation in clean projects.
+- [x] Configure GitHub Actions CI (push/PR workflow; remote run to confirm).
+- [x] Configure Changesets.
+- [x] Configure NPM publishing (manual release workflow and package metadata).
+- [ ] Test installation in clean projects from npm registry (local tarball install verified in M6).
 - [ ] Publish Core package.
 - [ ] Publish UI package.
 - [ ] Create GitHub release.

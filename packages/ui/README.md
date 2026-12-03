@@ -1,8 +1,31 @@
-# API Radar UI
+# @dmsandhika/api-radar-ui
 
-This package is a placeholder for the optional dashboard.
+Optional Lit dashboard for API Radar. It consumes the public Core API and does not instrument requests itself.
 
-The UI package will consume the public API from `@dmsandhika/api-radar`.
-It must not implement its own request interceptors or become a dependency of Core.
+Install alongside `@dmsandhika/api-radar`:
 
-The package is intentionally private until the dashboard is implemented and tested.
+```bash
+npm install @dmsandhika/api-radar @dmsandhika/api-radar-ui
+```
+
+```html
+<radar-dashboard></radar-dashboard>
+```
+
+```ts
+import { createRadar } from '@dmsandhika/api-radar';
+import '@dmsandhika/api-radar-ui';
+
+const radar = createRadar();
+const dashboard = document.querySelector('radar-dashboard') as HTMLElement & {
+  radar: typeof radar;
+};
+dashboard.radar = radar;
+radar.start();
+```
+
+The dashboard reads bounded in-memory history only. Bodies are not captured by runtime interceptors. Body previews can display data supplied to `record()` when Core's privacy options explicitly allow it.
+
+Documentation and examples: [github.com/dmsandhika/Api-Radar](https://github.com/dmsandhika/Api-Radar).
+
+MIT licensed.

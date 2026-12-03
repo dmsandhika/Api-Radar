@@ -2,8 +2,13 @@
   "name": "@dmsandhika/api-radar-ui",
   "version": "0.1.0",
   "description": "Optional dashboard UI for API Radar.",
+  "homepage": "https://github.com/dmsandhika/Api-Radar#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmsandhika/Api-Radar.git",
+    "directory": "packages/ui"
+  },
   "license": "MIT",
-  "private": true,
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

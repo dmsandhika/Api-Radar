@@ -2,6 +2,12 @@
   "name": "@dmsandhika/api-radar",
   "version": "0.1.0",
   "description": "Lightweight, privacy-first HTTP monitoring for JavaScript applications.",
+  "homepage": "https://github.com/dmsandhika/Api-Radar#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmsandhika/Api-Radar.git",
+    "directory": "packages/core"
+  },
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",

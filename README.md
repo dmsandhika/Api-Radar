@@ -1,26 +1,29 @@
 # API Radar
 
-> See what your API is really doing.
+**See what your HTTP client is doing, without sending telemetry anywhere.**
 
-A lightweight, privacy-first HTTP observability toolkit for JavaScript applications.
+API Radar is a lightweight, privacy-first HTTP observability toolkit for JavaScript applications. It observes browser Fetch/XHR and Node.js Fetch/HTTP(S), keeps bounded request history in memory, and can surface the data through events, typed queries, or an optional dashboard.
 
-## Packages
+> **Status:** `0.1.0` source workspace. Core browser/Node instrumentation and the optional Lit dashboard are implemented. Browser automation and local benchmarks are available; the API may change, and packages are **not published to npm**.
 
-- `@dmsandhika/api-radar` — framework-agnostic monitoring core.
-- `@dmsandhika/api-radar-ui` — optional Lit dashboard.
+## Why API Radar
 
-## Status
-
-🚧 Early development. Browser Fetch/XHR, Node Fetch/HTTP(S), and the optional dashboard are implemented; automated real-browser integration tests remain pending. APIs are not stable and these packages are not published yet.
-
-In browsers, `start()` captures Fetch and XHR automatically. In Node.js, the package's conditional export selects the Node entrypoint for Fetch and HTTP(S) capture; `/node` is also available explicitly. `record()` remains available for manual integration.
+- **Local by default.** No backend, account, or external telemetry.
+- **Bounded history.** Keep the most recent 500 requests by default.
+- **Redaction first.** Sensitive headers and configured query parameters are removed before storage or events.
+- **Observational interception.** Patches never add, replace, or consume application requests/responses; automatically captured records do not include bodies.
+- **Framework-agnostic Core.** Use events and queries directly, with any UI or framework.
+- **Optional UI.** A standalone dashboard that consumes only the public Core API.
 
 ## Requirements
 
 - Node.js 20+
-- pnpm 9+
+- pnpm 9+ (the project pins pnpm 9.15.4)
+- A browser with Fetch/XHR for browser examples
 
-## Getting started
+## Install and verify
+
+The packages are not on npm yet, so use this repository:
 
 ```bash
 corepack enable
@@ -29,85 +32,100 @@ pnpm build
 pnpm test
 ```
 
-## Browser monitoring
+See the [installation guide](docs/installation.md) for browser and Node setup.
+
+## Quick start
+
+### Browser
 
 ```ts
 import { createRadar } from '@dmsandhika/api-radar';
 
-const radar = createRadar();
-radar.on('request', (request) => console.log(request));
-radar.start(); // Patches browser Fetch and XMLHttpRequest.
-
-// Your existing fetch() and XMLHttpRequest calls are captured automatically.
-radar.stop(); // Restores the originals when no other Radar instance uses them.
-```
-
-## Optional dashboard
-
-```ts
-import { createRadar } from '@dmsandhika/api-radar';
-import '@dmsandhika/api-radar-ui';
-
-const radar = createRadar();
-(document.querySelector('radar-dashboard') as HTMLElement & { radar: typeof radar }).radar = radar;
-radar.start();
-```
-
-Add `<radar-dashboard></radar-dashboard>` to the page. The UI reads the public Core API only, and never patches HTTP requests itself. It displays overview stats, a live request table, latency percentiles, endpoint aggregation, filters, headers, and optional body previews. Bodies are absent by default; `record()` can supply them only when `privacy.captureRequestBody` / `privacy.captureResponseBody` are enabled. Runtime interceptors do **not** read request or response bodies.
-
-Try the [browser dashboard example](examples/vanilla/README.md).
-
-## Node.js monitoring
-
-```ts
-import { createRadar } from '@dmsandhika/api-radar';
-
-const radar = createRadar();
-radar.on('request', (request) => console.log(request));
-radar.start(); // Patches global fetch plus node:http / node:https.
-
-// fetch(), http.get(), http.request(), https.get(), and https.request()
-// are captured automatically. Bodies are never read by the adapter.
-```
-
-Use `monitor: { fetch: false }` or `monitor: { nodeHttp: false }` to opt out. Conditional exports keep the browser bundle free of Node builtins.
-
-## Core engine (manual integration)
-
-```ts
-import { createRadar } from '@dmsandhika/api-radar';
-
-const radar = createRadar({ storage: { maxRequests: 500 } });
-radar.on('request', (request) => console.log(request));
-radar.start();
-
-// For custom transports, records can still be supplied manually.
-radar.record({
-  method: 'GET',
-  url: '/api/items',
-  status: 200,
-  startedAt: Date.now() - 50,
-  endedAt: Date.now(),
+const radar = createRadar({
+  detection: { slowRequestThreshold: 750 },
+  privacy: { redactQueryParams: ['token'] },
 });
 
-console.log(radar.getStats()); // Includes P50, P95, P99 latency.
-console.log(radar.getEndpointStats()); // Groups by method + pathname.
+radar.on('slow-request', (request) => {
+  console.warn(`${request.method} ${request.url} took ${request.duration} ms`);
+});
+
+radar.start(); // Observes global fetch and XMLHttpRequest.
+
+// Existing calls are recorded; no wrapping is required:
+fetch('/api/items?token=secret');
+
+// Teardown:
 radar.destroy();
 ```
 
-Sensitive headers are redacted before records are stored or emitted. Configure `privacy.redactQueryParams` to redact secrets in URLs. `record()` accepts only terminal requests; request and response bodies are not part of the current data model.
+The stored URL is `/api/items?token=%5BREDACTED%5D`. Interceptors do not read request or response bodies, and the dashboard does not change that.
 
-Duplicate detection compares method and redacted full URL for requests starting within `detection.duplicateWindowMs` (default: 1000 ms). Disable it with `detection.duplicateRequests: false`. `getStats()` calculates P50/P95/P99 using nearest-rank percentiles from bounded history; `getEndpointStats()` groups by method and URL pathname, ignoring query parameters and origin.
+### Node.js
 
-## Repository structure
+Use the explicit Node entrypoint when not relying on package conditional exports:
+
+```js
+import { createRadar } from '@dmsandhika/api-radar/node';
+
+const radar = createRadar();
+radar.on('request', ({ method, url, status }) => console.log(method, url, status));
+radar.start(); // global fetch + node:http/https
+
+// Make application requests here, then:
+radar.destroy();
+```
+
+Use `monitor: { fetch: false }` or `monitor: { nodeHttp: false }` to opt out. The browser bundle does not import Node built-ins.
+
+### Dashboard
+
+```ts
+import { createRadar } from '@dmsandhika/api-radar';
+import '@dmsandhika/api-radar-ui'; // Registers <radar-dashboard>.
+
+const radar = createRadar();
+const dashboard = document.querySelector('radar-dashboard') as HTMLElement & {
+  radar: typeof radar;
+};
+dashboard.radar = radar;
+radar.start();
+```
+
+Add `<radar-dashboard></radar-dashboard>` to the page. The dashboard shows overview metrics, request details, percentiles, endpoint aggregation, filters, headers, and optional body previews. It never patches requests itself.
+
+## Documentation
+
+- [Installation](docs/installation.md) — workspace setup, browser and Node entrypoints.
+- [Configuration](docs/configuration.md) — defaults, storage, detection, privacy boundaries.
+- [Public API](docs/api.md) — lifecycle, `record()`, queries, events and types.
+- [Architecture](docs/architecture.md) — adapters, data flow and safety model.
+- [Examples](examples/README.md) — vanilla browser, React, Vue and Node.
+- [Landing page](site/README.md) — static site preview and deployment notes.
+
+## Examples
+
+| Example                               | Description                                                   |
+| ------------------------------------- | ------------------------------------------------------------- |
+| [Vanilla](examples/vanilla/README.md) | Browser Fetch/XHR smoke test and dashboard with demo traffic. |
+| [React](examples/react/README.md)     | Hook-based lifecycle with a live request list.                |
+| [Vue](examples/vue/README.md)         | `setup()` lifecycle with a live request list.                 |
+| [Node](examples/node/README.md)       | Loopback HTTP server, Fetch and `node:http` capture.          |
+
+## How it works
 
 ```text
-packages/
-  core/       Core monitoring package
-  ui/         Optional dashboard package (placeholder)
-examples/     Usage examples
-docs/         Architecture and development documentation
+App transport -> shared runtime interceptor -> Radar.record()
+Custom transport ---------------------------^
+                                   |
+                    normalize -> redact -> classify/flag
+                                   |
+                    bounded memory history -> events + queries
+                                   |
+                          optional dashboard
 ```
+
+Duplicate detection compares method and **redacted full URL** for requests starting within the window (default 1000 ms). Slow means duration strictly greater than the threshold (default 1000 ms). Percentiles are nearest-rank over retained history. Endpoint stats group by method and pathname, ignoring origin/query.
 
 ## Development
 
@@ -115,17 +133,22 @@ docs/         Architecture and development documentation
 pnpm --filter @dmsandhika/api-radar build
 pnpm --filter @dmsandhika/api-radar test
 pnpm typecheck
+pnpm test:browser # Chromium; install with `pnpm exec playwright install chromium` first
 pnpm lint
+pnpm format:check
+node scripts/benchmark.mjs # after pnpm build; localhost timings are environment-sensitive
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance.
 
 ## Principles
 
-- No external telemetry or backend by default.
-- Request and response bodies are not captured by default.
-- Bounded in-memory request history.
-- Instrumentation must preserve application request behavior.
-- UI is optional and must never be a dependency of Core.
+- Privacy-preserving defaults; no external telemetry.
+- No automatic request/response body capture.
+- Bounded memory and predictable lifecycle.
+- Instrumentation must preserve application behavior.
+- The UI is optional and never a Core dependency.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE)

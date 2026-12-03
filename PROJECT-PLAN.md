@@ -420,9 +420,9 @@ API Radar SDK
 - [x] Handle network errors.
 - [x] Handle aborts.
 - [x] Restore original functions (where safe; shared patches across instances).
-- [ ] Add automated browser integration tests (real browser / Playwright; manual browser smoke test reported successful, Vitest and fake-XHR tests present).
+- [x] Add automated browser integration tests (Chromium / Playwright; Fetch/XHR success, HTTP and network errors, aborts, teardown, and dashboard smoke test).
 
-**Deliverable:** Browser request monitoring implemented; real-browser validation pending.
+**Deliverable:** ✅ Browser request monitoring with real-Chromium validation.
 
 ### M3 — Node.js Adapters
 
@@ -464,20 +464,20 @@ API Radar SDK
 
 ### M6 — Documentation and Quality
 
-- [ ] Write README.
-- [ ] Write installation guide.
-- [ ] Document configuration.
-- [ ] Document public API.
-- [ ] Add Vanilla JS example.
-- [ ] Add React example.
-- [ ] Add Vue example.
-- [ ] Add Node.js example.
-- [ ] Add architecture documentation.
-- [ ] Add browser integration tests.
-- [ ] Add performance benchmarks.
-- [ ] Verify package contents and exports.
+- [x] Write README.
+- [x] Write installation guide.
+- [x] Document configuration.
+- [x] Document public API.
+- [x] Add Vanilla JS example.
+- [x] Add React example.
+- [x] Add Vue example.
+- [x] Add Node.js example.
+- [x] Add architecture documentation.
+- [x] Add browser integration tests (Chromium; other engines pending).
+- [x] Add performance benchmarks (localhost Fetch and manual `record()`; results are environment-dependent).
+- [x] Verify package contents and exports (Core/UI tarballs; clean npm install; Node ESM/CJS and UI import smoke test).
 
-**Deliverable:** Release candidate and complete documentation.
+**Deliverable:** ✅ Documentation and local quality gates complete. Publication readiness remains M7.
 
 ### M7 — Public Release
 

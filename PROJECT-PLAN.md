@@ -15,18 +15,19 @@
 
 > Last updated: 2026-12-03
 
-| Milestone                      | Status                                                       |
-| ------------------------------ | ------------------------------------------------------------ |
-| M0 — Project Foundation        | ✅ Complete                                                  |
-| M1 — Core Engine               | ✅ Complete                                                  |
-| M2 — Browser Adapter           | 🟡 Manual smoke test passed; automated browser tests pending |
-| M3 — Node.js Adapters          | ✅ Complete                                                  |
-| M4 — Detection Engine          | ✅ Complete                                                  |
-| M5 — Dashboard UI              | ✅ Complete                                                  |
-| M6 — Documentation and Quality | ⏳ Next                                                      |
-| M7 — Public Release            | ⬜ Pending                                                   |
+| Milestone                      | Status      |
+| ------------------------------ | ----------- |
+| M0 — Project Foundation        | ✅ Complete |
+| M1 — Core Engine               | ✅ Complete |
+| M2 — Browser Adapter           | ✅ Complete |
+| M3 — Node.js Adapters          | ✅ Complete |
+| M4 — Detection Engine          | ✅ Complete |
+| M5 — Dashboard UI              | ✅ Complete |
+| M6 — Documentation and Quality | ✅ Complete |
+| M7 — Public Release            | ✅ Complete |
+| Future feature updates         | 📋 Backlog  |
 
-**Current state:** M1 Core, M3 Node Fetch/HTTP(S), M4 detection/analytics, and M5 optional Lit dashboard are implemented with tests. M2 browser Fetch/XHR passed the user-reported manual smoke test; automated real-browser tests (Playwright) remain pending. Node HTTP(S) is selected via the package's `node` conditional export (or explicit `/node` entrypoint).
+**Current state:** Core and optional Lit dashboard are published as `0.1.0` on npm with a GitHub release. Browser Fetch/XHR has Chromium integration tests; Node Fetch/HTTP(S) and detection/analytics have automated tests. History is bounded and in memory only. Future work below has no schedule or committed version.
 
 ---
 
@@ -100,7 +101,7 @@ Do not assume browser Fetch and Node HTTP use the same interception mechanism. K
 | Build           | tsup                                |
 | Unit testing    | Vitest                              |
 | Browser testing | Playwright                          |
-| Dashboard       | Lit + CSS (planned)                 |
+| Dashboard       | Lit + CSS                           |
 | Documentation   | Markdown initially; VitePress later |
 | Linting         | ESLint                              |
 | Formatting      | Prettier                            |
@@ -170,7 +171,7 @@ api-radar/
 - [x] Privacy redaction (headers by default; query parameters configurable).
 - [x] Start, stop, clear, and destroy lifecycle (Core, browser, and Node adapters).
 
-### P1 — Advanced Monitoring
+### P1 — Advanced Monitoring (Released and Future Candidates)
 
 - [x] Duplicate request detection (method + redacted URL within configurable time window).
 - [x] Request grouping (method + URL pathname).
@@ -203,9 +204,9 @@ api-radar/
 
 ---
 
-## 7. Proposed Public API
+## 7. Public API Sketch
 
-This is a proposed API contract. It must be validated and implemented; it is not a claim that the API already exists.
+This illustrative usage is supported by the released Core. For the exact current types, options, and behavior, see [Public API](docs/api.md) and [Configuration](docs/configuration.md).
 
 ```typescript
 import { createRadar } from '@dmsandhika/api-radar';
@@ -250,7 +251,7 @@ radar.on('slow-request', (request) => {
 console.log(radar.getStats());
 ```
 
-### Proposed methods
+### Selected methods (released)
 
 - `start()`
 - `stop()`
@@ -293,10 +294,12 @@ export interface RadarRequest {
   isDuplicate: boolean;
   requestHeaders?: Record<string, string>;
   responseHeaders?: Record<string, string>;
+  requestBody?: string; // Only when supplied to record() and explicitly enabled.
+  responseBody?: string; // Interceptors do not read bodies.
 }
 ```
 
-Additional fields such as initiator, correlation ID, and endpoint grouping may be introduced after the MVP. Sensitive values must be redacted before storage and event emission.
+Additional fields such as initiator and correlation ID may be introduced in a future update. Sensitive values must be redacted before storage and event emission.
 
 ---
 
@@ -489,13 +492,46 @@ API Radar SDK
 - [x] Publish UI package (`@dmsandhika/api-radar-ui@0.1.0` on npm).
 - [x] Create GitHub release (`v0.1.0`).
 - [x] Publish changelog (`CHANGELOG.md`).
-- [ ] Announce the project.
 
-**Deliverable:** ✅ Public npm packages and GitHub release. Community announcement remains optional follow-up.
+**Deliverable:** ✅ Public npm packages and GitHub release.
 
 ---
 
-## 12. Git Workflow
+## 12. Future Feature Backlog (Unscheduled)
+
+These are candidates, not promises or dated milestones. Choose scope based on user feedback, privacy impact, maintenance cost, and measured performance. A feature is done only after tests, documentation, CI, and a versioned release. No item below is part of `0.1.0`.
+
+### Near-term candidates — Core usability
+
+- [ ] Add a typed query/filter API over **retained** requests (method, status/type, URL, slow/duplicate, time range). Document that filtering cannot recover evicted records.
+- [ ] Add opt-in JSON export of the redacted retained history, with schema/version metadata and explicit warnings about sensitive query values and manually supplied bodies.
+- [ ] Clarify request correlation design: avoid implying generated internal IDs are propagated across services. Define explicit correlation-ID input/extraction with configurable header redaction before implementing it.
+- [ ] Review the inactive `detection.errors` option and either implement its intended behavior or remove it in a compatible version.
+
+### History and analysis — only if needed
+
+- [ ] Determine whether users need daily aggregates or actual old request details; define retention, memory budgets, and privacy model before storage changes.
+- [ ] If justified, provide bounded time-bucket summaries separate from the request-detail ring buffer, with clear reset semantics and tests for long-running sessions.
+- [ ] Consider optional persistent/custom storage adapters only with explicit opt-in, retention controls, and redaction guarantees. Never make persistence the default.
+- [ ] Add dashboard time-range and pagination controls only when the underlying data source supports them; do not present UI filters as historical search.
+
+### Ecosystem and export
+
+- [ ] Evaluate dedicated React/Vue bindings after real integration demand; current examples work without framework-specific packages.
+- [ ] Define a HAR export with a privacy review (headers, URL query, body defaults) before implementation.
+- [ ] Specify plugin/custom-detector extension points with lifecycle and isolation tests before exposing a stable API.
+
+### Quality and release maintenance
+
+- [ ] Expand browser coverage beyond Chromium (Firefox/WebKit) and verify production-bundle consumption in a clean browser project.
+- [ ] Extend live HTTPS/Node compatibility tests and benchmark repeated start/stop, high request volume, and dashboard rendering under bounded history.
+- [ ] Review npm trusted publishing (OIDC) in place of a long-lived token, and validate the Changesets release workflow on a real subsequent version.
+
+**Next decision point:** Select a small, independently releasable slice from this backlog. Keep the remaining items unscheduled until their requirements are validated.
+
+---
+
+## 13. Git Workflow
 
 ```text
 main
@@ -538,7 +574,7 @@ refactor: separate detection engine
 
 ---
 
-## 13. Definition of Done
+## 14. Definition of Done
 
 A feature is complete only when:
 
@@ -570,7 +606,7 @@ A feature is complete only when:
 
 ---
 
-## 14. Initial Backlog
+## 15. Initial Backlog (Archived)
 
 ### Foundation
 
@@ -609,33 +645,20 @@ A feature is complete only when:
 
 ### Release
 
-- [ ] Write professional README.
-- [ ] Set up GitHub Actions.
-- [ ] Configure NPM package metadata.
-- [ ] Test package installation in a clean project.
-- [ ] Publish an alpha version.
+- [x] Write professional README.
+- [x] Set up GitHub Actions.
+- [x] Configure NPM package metadata.
+- [x] Test package installation in a clean project.
+- [x] Publish initial `0.1.0` packages (Core and UI).
 
 ---
 
-## 15. Release Strategy
+## 16. Release Strategy
 
-Suggested milestones (not mandatory NPM releases):
-
-| Milestone | Target                |
-| --------- | --------------------- |
-| `0.1.0`   | Initial Core          |
-| `0.2.0`   | Browser monitoring    |
-| `0.3.0`   | Node monitoring       |
-| `0.4.0`   | Detection engine      |
-| `0.5.0`   | Dashboard beta        |
-| `1.0.0`   | Stable public release |
-
-Use Changesets to manage package versions and changelogs. Publish only packages that are ready and tested.
+`0.1.0` is the first public release of both Core and UI. Future versions are **not scheduled** and should not be inferred from the old implementation milestones. Select a scope from Section 12, add a Changeset for affected packages, and run the release gates before publishing. Follow [the release guide](docs/releasing.md).
 
 ---
 
-## 16. Immediate Next Step
+## 17. Next Step (When Ready)
 
-Start with **M0 — Project Foundation**.
-
-Do not build the dashboard first. Establish a clean monorepo, package boundaries, TypeScript configuration, build pipeline, test pipeline, and contribution standards before implementing monitoring behavior.
+Review user feedback and choose **one** backlog slice; no delivery date is set. A reasonable first candidate is typed filtering over retained requests, because it complements the current bounded in-memory API without implying multi-day history. Define its semantics and privacy boundaries before coding.

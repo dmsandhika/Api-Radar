@@ -24,6 +24,9 @@
     "dist"
   ],
   "sideEffects": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",

@@ -27,7 +27,7 @@
     "@changesets/changelog-github": "^0.5.1",
     "@changesets/cli": "^2.29.0",
     "@playwright/test": "^1.65.2",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.11",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "@vitest/coverage-v8": "^2.1.9",

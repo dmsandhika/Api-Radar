@@ -68,6 +68,18 @@ The Release workflow requires a repository secret named `NPM_TOKEN`: an npm gran
 
 The secret is not committed. Rotate it if it is exposed.
 
+### Token expiry and rotation
+
+Granular npm tokens expire. Record the expiry date when you create the token, and rotate before it passes. An expired token fails the publish step with `E401`/`E403` or `ENEEDAUTH`.
+
+To rotate:
+
+1. On npmjs.com go to **Access Tokens → Generate New Token → Granular Access Token**. Use read and write permission, limit it to the `@dmsandhika` scope, and enable bypass 2FA (CI cannot answer an OTP prompt).
+2. Copy the token (npm shows it only once) and store it: `gh secret set NPM_TOKEN`, or **Settings → Secrets and variables → Actions** in the repository.
+3. Run the Release workflow once the next release is ready to confirm it works, then delete the old token on npmjs.com.
+
+The token's full value cannot be recovered after creation; if it is lost, generate a new one.
+
 ## Rollback
 
 npm does not support replacing an existing version. If a bad release ships, publish a patch version. Unpublishing is only possible within npm's limited time window and breaks consumers; prefer a fix-forward patch.

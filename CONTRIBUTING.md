@@ -23,7 +23,7 @@ pnpm test
 pnpm test:browser   # needs: pnpm exec playwright install chromium
 ```
 
-CI runs the same checks on Node 20, 22, and 24.
+CI runs the same checks on Node 20, 22, and 24. The packages support Node 20+, but the release tooling (`pnpm changeset`) needs Node 22.11 or newer.
 
 ## Changesets
 

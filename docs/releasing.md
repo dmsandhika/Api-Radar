@@ -74,21 +74,18 @@ Do not announce a version as installable until both commands succeed.
 
 The repository setting **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** must be enabled so Changesets can open the version pull request.
 
-The Release workflow requires a repository secret named `NPM_TOKEN`: an npm granular access token with publish access to the `@dmsandhika` scope. `GITHUB_TOKEN` is provided by Actions for the release pull request and tags. The workflow also requests `id-token: write` so npm can attach provenance.
+Publishing uses [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is stored in the repository. Each package (`@dmsandhika/api-radar` and `@dmsandhika/api-radar-ui`) has a Trusted Publisher configured on npmjs.com (package → **Settings → Trusted Publisher → GitHub Actions**):
 
-The secret is not committed. Rotate it if it is exposed.
+| Field              | Value                                   |
+| ------------------ | --------------------------------------- |
+| Owner / repository | `dmsandhika` / `Api-Radar`              |
+| Workflow           | `release.yml`                           |
+| Environment        | _(empty)_                               |
+| Permissions        | `npm publish` (and `npm stage publish`) |
 
-### Token expiry and rotation
+The Release workflow requests `id-token: write`, which lets npm authenticate the publish and attach provenance. It needs npm 11.5.1 or newer, which the Node 24 runner provides. If the workflow file is renamed, update the Trusted Publisher on both packages, or publishing fails with `E403`. A new package must publish once before its Trusted Publisher can be validated.
 
-Granular npm tokens expire. Record the expiry date when you create the token, and rotate before it passes. An expired token fails the publish step with `E401`/`E403` or `ENEEDAUTH`.
-
-To rotate:
-
-1. On npmjs.com go to **Access Tokens → Generate New Token → Granular Access Token**. Use read and write permission, limit it to the `@dmsandhika` scope, and enable bypass 2FA (CI cannot answer an OTP prompt).
-2. Copy the token (npm shows it only once) and store it: `gh secret set NPM_TOKEN`, or **Settings → Secrets and variables → Actions** in the repository.
-3. Run the Release workflow once the next release is ready to confirm it works, then delete the old token on npmjs.com.
-
-The token's full value cannot be recovered after creation; if it is lost, generate a new one.
+`GITHUB_TOKEN` is provided by Actions for the release pull request and tags.
 
 ## Rollback
 

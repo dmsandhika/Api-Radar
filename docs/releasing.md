@@ -20,6 +20,14 @@ Releases are automatic once changes reach `main`.
 
 Changes without a changeset (docs, tests, tooling, dependency updates) never publish anything. The workflow can also be started by hand from **Actions → Release → Run workflow**, and it refuses to run from any ref other than `main`.
 
+### Approving the publish on npm
+
+npm may hold the publish in the **Staged Packages** tab on npmjs.com instead of releasing it immediately. The Release workflow still reports success and the git tags and GitHub releases are created, but `npm view` keeps showing the old version until you approve.
+
+1. Open **Staged Packages** on npmjs.com and wait for the malware scan to finish (a few minutes). The approve button is disabled until then.
+2. Approve `@dmsandhika/api-radar` first, then `@dmsandhika/api-radar-ui` (UI has Core as a peer dependency). Approval asks for 2FA.
+3. Tarballs can take a few more minutes to propagate, so a fresh `npm install` may return 404 briefly after approval. Verify with the steps below.
+
 Pull requests created with `GITHUB_TOKEN` do not trigger CI. The version PR only changes versions and changelogs, and the Release workflow verifies `main` again before publishing.
 
 ## Local pre-release checks

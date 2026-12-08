@@ -1,6 +1,6 @@
 {
   "name": "@dmsandhika/api-radar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lightweight, privacy-first HTTP monitoring for JavaScript applications.",
   "homepage": "https://github.com/dmsandhika/Api-Radar#readme",
   "repository": {

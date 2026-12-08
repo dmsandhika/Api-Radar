@@ -1,5 +1,13 @@
 # @dmsandhika/api-radar-ui
 
+## 0.1.2
+
+### Patch Changes
+
+- [`83ee6e2`](https://github.com/dmsandhika/Api-Radar/commit/83ee6e291d5adfd43df09b78e99041ece841edaf) Thanks [@dmsandhika](https://github.com/dmsandhika)! - Publish with npm provenance by default (`publishConfig.provenance`), so every release carries a verifiable build attestation.
+- Updated dependencies [[`83ee6e2`](https://github.com/dmsandhika/Api-Radar/commit/83ee6e291d5adfd43df09b78e99041ece841edaf)]:
+  - @dmsandhika/api-radar@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes

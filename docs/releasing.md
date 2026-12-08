@@ -1,8 +1,10 @@
 # Releasing
 
-Core and UI are published to npm under the `@dmsandhika` scope. Both packages use [Changesets](https://github.com/changesets/changesets) for versioning and changelogs, and are released by the manual **Release** GitHub Actions workflow.
+Core and UI are published to npm under the `@dmsandhika` scope. Both packages use [Changesets](https://github.com/changesets/changesets) for versioning and changelogs, and are released by the **Release** GitHub Actions workflow.
 
 ## Flow
+
+Releases are automatic once changes reach `main`.
 
 1. Every user-facing change to a publishable package ships with a changeset:
 
@@ -12,15 +14,13 @@ Core and UI are published to npm under the `@dmsandhika` scope. Both packages us
 
    Select the affected package(s), choose a semver bump, and describe the change for users. Commit the changeset together with the change.
 
-2. Run **Actions → Release → Run workflow** on `main`. The workflow first runs the full CI suite (Node 20/22/24 checks and Chromium tests), then:
-   - if unreleased changesets exist, it opens or updates a `chore: version packages` pull request;
-   - if that pull request has been merged, it publishes to npm with provenance and creates the git tags.
+2. When a pull request with changesets is merged to `main`, the **Release** workflow runs the full CI suite (Node 20/22/24 checks and Chromium tests). If it passes, it opens or updates a `chore: version packages` pull request that bumps versions and changelogs.
 
-3. Merge the `chore: version packages` pull request, then run the workflow again to publish.
+3. Merge the `chore: version packages` pull request. The Release workflow runs again and, after CI passes, publishes to npm with provenance and creates the git tags and GitHub releases.
 
-4. Create a GitHub release from the new tag, using the matching section of the package changelogs.
+Changes without a changeset (docs, tests, tooling, dependency updates) never publish anything. The workflow can also be started by hand from **Actions → Release → Run workflow**, and it refuses to run from any ref other than `main`.
 
-The workflow refuses to run from any ref other than `main`.
+Pull requests created with `GITHUB_TOKEN` do not trigger CI. The version PR only changes versions and changelogs, and the Release workflow verifies `main` again before publishing.
 
 ## Local pre-release checks
 
@@ -63,6 +63,8 @@ npm install @dmsandhika/api-radar @dmsandhika/api-radar-ui
 Do not announce a version as installable until both commands succeed.
 
 ## GitHub Actions setup
+
+The repository setting **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** must be enabled so Changesets can open the version pull request.
 
 The Release workflow requires a repository secret named `NPM_TOKEN`: an npm granular access token with publish access to the `@dmsandhika` scope. `GITHUB_TOKEN` is provided by Actions for the release pull request and tags. The workflow also requests `id-token: write` so npm can attach provenance.
 

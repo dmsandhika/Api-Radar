@@ -4,31 +4,37 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # github.workflow is the caller's name when reused, so a release run never
+  # shares a group with (or cancels) a push-triggered CI run.
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   verify:
+    name: Verify (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22', '24']
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9.15.4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: ${{ matrix.node }}
           cache: pnpm
 
       - name: Install dependencies
@@ -49,13 +55,47 @@ jobs:
       - name: Run unit tests
         run: pnpm test
 
+      - name: Verify publishable packages pack
+        run: |
+          pnpm --dir packages/core pack --pack-destination "$RUNNER_TEMP"
+          pnpm --dir packages/ui pack --pack-destination "$RUNNER_TEMP"
+
+  browser:
+    name: Browser tests (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
       - name: Install Chromium and system dependencies
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run browser tests
         run: pnpm test:browser
 
-      - name: Verify publishable package packs
-        run: |
-          pnpm --dir packages/core pack --pack-destination "$RUNNER_TEMP"
-          pnpm --dir packages/ui pack --pack-destination "$RUNNER_TEMP"
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

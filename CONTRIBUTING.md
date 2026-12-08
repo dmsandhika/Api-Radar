@@ -16,10 +16,24 @@ Thanks for considering a contribution to API Radar.
 corepack enable
 pnpm install
 pnpm build
-pnpm test
 pnpm typecheck
 pnpm lint
+pnpm format:check
+pnpm test
+pnpm test:browser   # needs: pnpm exec playwright install chromium
 ```
+
+CI runs the same checks on Node 20, 22, and 24.
+
+## Changesets
+
+If your change affects a published package (`@dmsandhika/api-radar` or `@dmsandhika/api-radar-ui`), add a changeset and commit it with the change:
+
+```bash
+pnpm changeset
+```
+
+Docs-only, test-only, and tooling changes do not need one. See [docs/releasing.md](docs/releasing.md).
 
 ## Commit messages
 
